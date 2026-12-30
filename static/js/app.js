@@ -1,202 +1,107 @@
 document.addEventListener("DOMContentLoaded", () => {
   const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  // 1. Toast helper
   const toastEl = document.getElementById("toast");
   let toastTimer = null;
-  function showToast(message) {
+
+  const showToast = (msg) => {
     if (!toastEl) return;
-    toastEl.textContent = message;
+    toastEl.textContent = msg;
     toastEl.classList.add("show");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
-  }
+    toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2400);
+  };
 
-  // 2. Dark / Light theme toggle persisted in localStorage
+  // Theme toggle
   const themeBtn = document.getElementById("theme-toggle");
-  const savedTheme = localStorage.getItem("portfolio-theme") || "dark";
-  if (savedTheme === "light") {
-    document.documentElement.setAttribute("data-theme", "light");
-  }
-  function syncThemeLabel() {
-    if (!themeBtn) return;
-    const isLight = document.documentElement.getAttribute("data-theme") === "light";
-    themeBtn.textContent = isLight ? "Dark Mode" : "Light Mode";
-  }
-  syncThemeLabel();
-
-  if (themeBtn) {
-    themeBtn.addEventListener("click", () => {
-      const isLight = document.documentElement.getAttribute("data-theme") === "light";
-      if (isLight) {
-        document.documentElement.removeAttribute("data-theme");
-        localStorage.setItem("portfolio-theme", "dark");
-      } else {
-        document.documentElement.setAttribute("data-theme", "light");
-        localStorage.setItem("portfolio-theme", "light");
-      }
-      syncThemeLabel();
-    });
-  }
-
-  // 3. Copy portfolio URL button
-  const copyBtn = document.getElementById("copy-url");
-  if (copyBtn) {
-    copyBtn.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(window.location.href);
-        showToast("Portfolio link copied to clipboard");
-      } catch {
-        showToast("Copy failed — copy from address bar");
-      }
-    });
-  }
-
-  // 4. Instant client-side search & category filter (no reload)
-  const searchInput = document.getElementById("project-search");
-  const cards = Array.from(document.querySelectorAll(".project-card"));
-  const filterButtons = Array.from(document.querySelectorAll("[data-filter]"));
-  const emptyState = document.getElementById("empty-projects");
-  const visibleCount = document.getElementById("visible-count");
-  let activeCategory = "all";
-
-  function applyFilters() {
-    if (!cards.length) return;
-    const query = (searchInput ? searchInput.value : "").trim().toLowerCase();
-    let shown = 0;
-
-    cards.forEach((card) => {
-      const cat = (card.dataset.category || "").toLowerCase();
-      const text = card.dataset.search || "";
-      const matchesCat = activeCategory === "all" || cat === activeCategory;
-      const matchesQuery = !query || text.includes(query);
-      const visible = matchesCat && matchesQuery;
-      card.classList.toggle("hidden", !visible);
-      if (visible) shown += 1;
-    });
-
-    if (emptyState) emptyState.style.display = shown === 0 ? "block" : "none";
-    if (visibleCount) visibleCount.textContent = String(shown);
-  }
-
-  filterButtons.forEach((btn) => {
-    btn.addEventListener("click", (e) => {
-      e.preventDefault();
-      filterButtons.forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      activeCategory = (btn.dataset.filter || "all").toLowerCase();
-      applyFilters();
-    });
+  const saved = localStorage.getItem("portfolio-theme") || "dark";
+  if (saved === "light") document.documentElement.setAttribute("data-theme", "light");
+  const syncThemeBtn = () => {
+    if (themeBtn) {
+      themeBtn.textContent = document.documentElement.getAttribute("data-theme") === "light" ? "Dark Mode" : "Light Mode";
+    }
+  };
+  syncThemeBtn();
+  themeBtn?.addEventListener("click", () => {
+    const next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
+    if (next === "light") document.documentElement.setAttribute("data-theme", "light");
+    else document.documentElement.removeAttribute("data-theme");
+    localStorage.setItem("portfolio-theme", next);
+    syncThemeBtn();
   });
 
-  if (searchInput) {
-    searchInput.addEventListener("input", applyFilters);
-  }
+  // Share URL
+  document.getElementById("copy-url")?.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      showToast("Portfolio URL copied");
+    } catch {
+      showToast("Copy URL from address bar");
+    }
+  });
 
-  // 5. Live character counters for textareas
-  document.querySelectorAll("textarea[data-counter]").forEach((area) => {
-    const target = document.getElementById(area.dataset.counter);
-    if (!target) return;
-    const max = parseInt(area.getAttribute("maxlength") || "500", 10);
+  // Scroll progress
+  const bar = document.getElementById("scroll-progress");
+  if (bar) {
     const update = () => {
-      target.textContent = `${area.value.length}/${max}`;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      bar.style.width = `${max > 0 ? Math.min(100, (window.scrollY / max) * 100) : 0}%`;
     };
-    area.addEventListener("input", update);
+    window.addEventListener("scroll", update, { passive: true });
     update();
-  });
-
-  // 6. Scroll-spy active nav highlighting
-  const navLinks = Array.from(document.querySelectorAll(".nav-strip a[href*='#']"));
-  if (navLinks.length && "IntersectionObserver" in window) {
-    const sections = navLinks
-      .map((link) => {
-        const hash = link.getAttribute("href").split("#")[1];
-        return hash ? document.getElementById(hash) : null;
-      })
-      .filter(Boolean);
-
-    const navObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            navLinks.forEach((l) => l.classList.remove("active"));
-            const match = navLinks.find((l) => l.getAttribute("href").endsWith(`#${entry.target.id}`));
-            if (match) match.classList.add("active");
-          }
-        });
-      },
-      { rootMargin: "-35% 0px -55% 0px" }
-    );
-    sections.forEach((sec) => navObserver.observe(sec));
   }
 
-  // 7. Top scroll-progress bar
-  const progressBar = document.getElementById("scroll-progress");
-  if (progressBar) {
-    const updateProgress = () => {
-      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      const pct = docHeight > 0 ? Math.min(100, (window.scrollY / docHeight) * 100) : 0;
-      progressBar.style.width = `${pct}%`;
-    };
-    window.addEventListener("scroll", updateProgress, { passive: true });
-    updateProgress();
-  }
-
-  // 8. Staggered scroll reveal for cards and panels
-  const revealTargets = Array.from(document.querySelectorAll(".hero, .project-card, .sidebar .card"));
+  // Reveal (one-shot observer, never leaves filtered cards stuck at opacity 0)
+  const reveals = Array.from(document.querySelectorAll(".reveal-ready"));
   if (prefersReducedMotion || !("IntersectionObserver" in window)) {
-    revealTargets.forEach((el) => el.classList.add("is-visible"));
+    reveals.forEach((el) => el.classList.add("is-visible"));
   } else {
-    revealTargets.forEach((el, idx) => {
-      el.classList.add("reveal-ready");
-      el.style.transitionDelay = `${Math.min(idx * 45, 270)}ms`;
-    });
-
-    const revealObserver = new IntersectionObserver(
-      (entries, obs) => {
+    const obs = new IntersectionObserver(
+      (entries, o) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
             entry.target.classList.add("is-visible");
-            obs.unobserve(entry.target);
+            o.unobserve(entry.target);
           }
         });
       },
-      { threshold: 0.08, rootMargin: "0px 0px -24px 0px" }
+      { threshold: 0.08, rootMargin: "0px 0px -20px 0px" }
     );
-    revealTargets.forEach((el) => revealObserver.observe(el));
-  }
-
-  // 9. Animated numeric KPI counters
-  document.querySelectorAll(".stat-value[data-count]").forEach((el) => {
-    const target = parseInt(el.dataset.count, 10);
-    if (Number.isNaN(target)) return;
-    if (prefersReducedMotion) {
-      el.textContent = String(target);
-      return;
-    }
-    const duration = 650;
-    const start = performance.now();
-    const tick = (now) => {
-      const progress = Math.min((now - start) / duration, 1);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      el.textContent = String(Math.round(eased * target));
-      if (progress < 1) requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
-  });
-
-  // 10. Subtle pointer tilt on desktop project cards
-  if (!prefersReducedMotion && window.matchMedia("(pointer: fine)").matches) {
-    cards.forEach((card) => {
-      card.addEventListener("mousemove", (e) => {
-        const rect = card.getBoundingClientRect();
-        const x = (e.clientX - rect.left) / rect.width - 0.5;
-        const y = (e.clientY - rect.top) / rect.height - 0.5;
-        card.style.transform = `perspective(900px) rotateX(${(-y * 4).toFixed(2)}deg) rotateY(${(x * 4).toFixed(2)}deg) translateY(-3px)`;
-      });
-      card.addEventListener("mouseleave", () => {
-        card.style.transform = "";
-      });
+    reveals.forEach((el, i) => {
+      el.style.transitionDelay = `${Math.min(i * 40, 240)}ms`;
+      obs.observe(el);
     });
   }
+
+  // Client-side search + category filtering
+  const searchInput = document.getElementById("project-search");
+  const filterBtns = Array.from(document.querySelectorAll("[data-filter]"));
+  const cards = Array.from(document.querySelectorAll(".project-card"));
+  const emptyEl = document.getElementById("empty-projects");
+  let activeCat = "all";
+
+  const applyFilter = () => {
+    const q = (searchInput?.value || "").trim().toLowerCase();
+    let shown = 0;
+    cards.forEach((card) => {
+      const cat = (card.dataset.category || "").toLowerCase();
+      const hay = card.dataset.search || "";
+      const match = (activeCat === "all" || cat === activeCat) && (!q || hay.includes(q));
+      card.classList.toggle("is-filtered-out", !match);
+      if (match) {
+        card.classList.add("is-visible");
+        shown += 1;
+      }
+    });
+    if (emptyEl) emptyEl.style.display = shown === 0 ? "block" : "none";
+  };
+
+  filterBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      filterBtns.forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeCat = (btn.dataset.filter || "all").toLowerCase();
+      applyFilter();
+    });
+  });
+  searchInput?.addEventListener("input", applyFilter);
 });
