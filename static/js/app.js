@@ -1,4 +1,6 @@
 document.addEventListener("DOMContentLoaded", () => {
+  const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
   // 1. Toast helper
   const toastEl = document.getElementById("toast");
   let toastTimer = null;
@@ -74,7 +76,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     if (emptyState) emptyState.style.display = shown === 0 ? "block" : "none";
-    if (visibleCount) visibleCount.textContent = shown;
+    if (visibleCount) visibleCount.textContent = String(shown);
   }
 
   filterButtons.forEach((btn) => {
@@ -113,7 +115,7 @@ document.addEventListener("DOMContentLoaded", () => {
       })
       .filter(Boolean);
 
-    const observer = new IntersectionObserver(
+    const navObserver = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
@@ -125,6 +127,76 @@ document.addEventListener("DOMContentLoaded", () => {
       },
       { rootMargin: "-35% 0px -55% 0px" }
     );
-    sections.forEach((sec) => observer.observe(sec));
+    sections.forEach((sec) => navObserver.observe(sec));
+  }
+
+  // 7. Top scroll-progress bar
+  const progressBar = document.getElementById("scroll-progress");
+  if (progressBar) {
+    const updateProgress = () => {
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? Math.min(100, (window.scrollY / docHeight) * 100) : 0;
+      progressBar.style.width = `${pct}%`;
+    };
+    window.addEventListener("scroll", updateProgress, { passive: true });
+    updateProgress();
+  }
+
+  // 8. Staggered scroll reveal for cards and panels
+  const revealTargets = Array.from(document.querySelectorAll(".hero, .project-card, .sidebar .card"));
+  if (prefersReducedMotion || !("IntersectionObserver" in window)) {
+    revealTargets.forEach((el) => el.classList.add("is-visible"));
+  } else {
+    revealTargets.forEach((el, idx) => {
+      el.classList.add("reveal-ready");
+      el.style.transitionDelay = `${Math.min(idx * 45, 270)}ms`;
+    });
+
+    const revealObserver = new IntersectionObserver(
+      (entries, obs) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            obs.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.08, rootMargin: "0px 0px -24px 0px" }
+    );
+    revealTargets.forEach((el) => revealObserver.observe(el));
+  }
+
+  // 9. Animated numeric KPI counters
+  document.querySelectorAll(".stat-value[data-count]").forEach((el) => {
+    const target = parseInt(el.dataset.count, 10);
+    if (Number.isNaN(target)) return;
+    if (prefersReducedMotion) {
+      el.textContent = String(target);
+      return;
+    }
+    const duration = 650;
+    const start = performance.now();
+    const tick = (now) => {
+      const progress = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      el.textContent = String(Math.round(eased * target));
+      if (progress < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+
+  // 10. Subtle pointer tilt on desktop project cards
+  if (!prefersReducedMotion && window.matchMedia("(pointer: fine)").matches) {
+    cards.forEach((card) => {
+      card.addEventListener("mousemove", (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width - 0.5;
+        const y = (e.clientY - rect.top) / rect.height - 0.5;
+        card.style.transform = `perspective(900px) rotateX(${(-y * 4).toFixed(2)}deg) rotateY(${(x * 4).toFixed(2)}deg) translateY(-3px)`;
+      });
+      card.addEventListener("mouseleave", () => {
+        card.style.transform = "";
+      });
+    });
   }
 });
