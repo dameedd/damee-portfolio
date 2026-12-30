@@ -1,13 +1,14 @@
-import os
+ import os
 import re
-import time
 import secrets
+import ssl
+import time
 from collections import defaultdict
 from functools import wraps
 from urllib.parse import urlparse
 
 from flask import (
-    Flask, abort, flash, g, jsonify, redirect,
+    Flask, abort, flash, jsonify, redirect,
     render_template, request, session, url_for
 )
 import pymysql
@@ -52,10 +53,7 @@ ADMIN_PASSWORD_HASH = os.environ.get("ADMIN_PASSWORD_HASH", "")
 _NOTE_RATE_WINDOW = 600.0
 _NOTE_RATE_MAX = 5
 _note_attempts: dict[str, list[float]] = defaultdict(list)
-
-
- import ssl
-
+ 
 def get_db_connection():
     ca_path = (os.environ.get("TIDB_CA_PATH") or "").strip()
     if ca_path:
