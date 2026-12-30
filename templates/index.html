@@ -1,53 +1,107 @@
 {% extends "base.html" %}
 {% block content %}
-  <p>{{ profile.bio }}</p>
+  <section class="hero">
+    <h1>{{ profile.name }}</h1>
+    <p>{{ profile.bio }}</p>
+    <div class="skills-row">
+      <span class="skill-pill">Python</span>
+      <span class="skill-pill">SQL &amp; Oracle</span>
+      <span class="skill-pill">TiDB Cloud</span>
+      <span class="skill-pill">Apache Iceberg</span>
+      <span class="skill-pill">Trino</span>
+      <span class="skill-pill">MinIO</span>
+      <span class="skill-pill">Project Nessie</span>
+      <span class="skill-pill">Scikit-Learn</span>
+      <span class="skill-pill">BI &amp; Reporting</span>
+    </div>
+  </section>
 
-  <h2>Projects & Case Studies</h2>
-  <div class="filters">
-    <a href="{{ url_for('index') }}">All</a>
-    {% for cat in categories %}
-      <a href="{{ url_for('index', category=cat) }}">{{ cat }}</a>
-    {% endfor %}
+  <div class="layout">
+    <!-- Left Column: Projects -->
+    <section id="projects">
+      <div class="section-head">
+        <h2>Projects &amp; Case Studies</h2>
+      </div>
+
+      <div class="filters">
+        <a href="{{ url_for('index') }}" class="filter-pill {% if not selected_category %}active{% endif %}">All</a>
+        {% for cat in categories %}
+          <a href="{{ url_for('index', category=cat) }}" class="filter-pill {% if selected_category == cat %}active{% endif %}">{{ cat }}</a>
+        {% endfor %}
+      </div>
+
+      <div class="projects-grid">
+        {% for p in projects %}
+          <article class="card project-card">
+            <h3><a href="{{ url_for('project_detail', slug=p.slug) }}">{{ p.title }}</a></h3>
+            <div class="badge">{{ p.category }}</div>
+            <div class="stack-line">{{ p.stack }}</div>
+            <p class="card-summary">{{ p.summary }}</p>
+          </article>
+        {% else %}
+          <div class="card">
+            <p class="card-summary">No projects match this filter yet.</p>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- Right Sidebar: Add Project + Guestbook -->
+    <aside class="sidebar">
+      <section id="add-project" class="card">
+        <h2 class="panel-title">Add a Project (TiDB Cloud)</h2>
+        <form method="post" action="{{ url_for('add_project') }}">
+          <label for="title">Title</label>
+          <input id="title" type="text" name="title" placeholder="Project title" required>
+
+          <label for="category">Category</label>
+          <select id="category" name="category">
+            <option value="Data Engineering">Data Engineering</option>
+            <option value="BI & Analytics">BI &amp; Analytics</option>
+            <option value="Data Science">Data Science</option>
+            <option value="Systems / CS">Systems / CS</option>
+          </select>
+
+          <label for="stack">Tech Stack</label>
+          <input id="stack" type="text" name="stack" placeholder="e.g., Python, Trino, Iceberg">
+
+          <label for="summary">Short Summary</label>
+          <input id="summary" type="text" name="summary" placeholder="One-line overview" required>
+
+          <label for="details">Details</label>
+          <textarea id="details" name="details" rows="3" placeholder="Architecture, methodology, outcomes" required></textarea>
+
+          <button type="submit">Save Project</button>
+        </form>
+      </section>
+
+      <section id="guestbook" class="card">
+        <h2 class="panel-title">Guestbook / Collaboration Notes</h2>
+        <form method="post" action="{{ url_for('add_note') }}">
+          <label for="sender_name">Your Name</label>
+          <input id="sender_name" type="text" name="sender_name" placeholder="Your name" required>
+
+          <label for="sender_role">Role or Organization (optional)</label>
+          <input id="sender_role" type="text" name="sender_role" placeholder="e.g., Data Engineer">
+
+          <label for="message">Message</label>
+          <textarea id="message" name="message" rows="2" placeholder="Leave a note..." required></textarea>
+
+          <button type="submit">Post Note</button>
+        </form>
+
+        {% if notes %}
+          <div class="notes-list">
+            {% for n in notes %}
+              <div class="note-item">
+                <strong>{{ n.sender_name }}</strong>
+                {% if n.sender_role %}<span class="note-meta">({{ n.sender_role }})</span>{% endif %}
+                <p>{{ n.message }}</p>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </section>
+    </aside>
   </div>
-  <br>
-  {% for p in projects %}
-    <div class="card">
-      <h3><a href="{{ url_for('project_detail', slug=p.slug) }}">{{ p.title }}</a></h3>
-      <div class="meta">{{ p.category }} · {{ p.stack }}</div>
-      <p>{{ p.summary }}</p>
-    </div>
-  {% else %}
-    <p>No projects match this filter yet.</p>
-  {% endfor %}
-
-  <h2>Add a Project (Stored in TiDB Cloud)</h2>
-  <form method="post" action="{{ url_for('add_project') }}">
-    <input type="text" name="title" placeholder="Project title" required>
-    <select name="category">
-      <option value="Data Engineering">Data Engineering</option>
-      <option value="BI & Analytics">BI & Analytics</option>
-      <option value="Data Science">Data Science</option>
-      <option value="Systems / CS">Systems / CS</option>
-    </select>
-    <input type="text" name="stack" placeholder="Tech stack (e.g., Python, Trino, Iceberg)">
-    <input type="text" name="summary" placeholder="Short summary" required>
-    <textarea name="details" rows="4" placeholder="Architecture, methodology, outcomes" required></textarea>
-    <button type="submit">Save Project</button>
-  </form>
-
-  <h2>Guestbook / Collaboration Notes</h2>
-  <form method="post" action="{{ url_for('add_note') }}">
-    <input type="text" name="sender_name" placeholder="Your name" required>
-    <input type="text" name="sender_role" placeholder="Role or organization (optional)">
-    <textarea name="message" rows="3" placeholder="Leave a note..." required></textarea>
-    <button type="submit">Post Note</button>
-  </form>
-
-  {% for n in notes %}
-    <div class="card">
-      <strong>{{ n.sender_name }}</strong>
-      {% if n.sender_role %}<span class="meta">({{ n.sender_role }})</span>{% endif %}
-      <p>{{ n.message }}</p>
-    </div>
-  {% endfor %}
 {% endblock %}
