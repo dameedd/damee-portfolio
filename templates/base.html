@@ -4,20 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ title or profile.name }}</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
 </head>
 <body>
   <div id="scroll-progress" class="scroll-progress" aria-hidden="true"></div>
-
   <header class="topbar">
     <div class="topbar-inner">
       <div>
         <div class="brand-title"><a href="{{ url_for('index') }}">{{ profile.name }}</a></div>
         <div class="brand-sub">{{ profile.headline }} · {{ profile.education }}</div>
       </div>
-
       <div class="header-actions">
-        <button id="copy-url" type="button" class="icon-btn">Share Link</button>
+        <button id="copy-url" type="button" class="icon-btn">Share</button>
         <button id="theme-toggle" type="button" class="icon-btn">Light Mode</button>
         {% if db_error %}
           <span class="status-pill error"><span class="status-dot"></span>TiDB: Issue</span>
@@ -26,32 +25,22 @@
         {% endif %}
       </div>
     </div>
-
     <nav class="nav-strip">
-      <a href="{{ url_for('index') }}" class="active">Overview</a>
-      <a href="{{ url_for('index') }}#projects">Projects</a>
-      <a href="{{ url_for('index') }}#add-project">Add Project</a>
-      <a href="{{ url_for('index') }}#guestbook">Guestbook</a>
-      <a href="{{ url_for('health') }}">API Health</a>
+      <a href="{{ url_for('index') }}#overview" class="active">Overview</a>
+      <a href="{{ url_for('index') }}#projects">Case Studies</a>
+      <a href="{{ url_for('index') }}#capabilities">Capabilities</a>
+      <a href="{{ url_for('index') }}#guestbook">Notes</a>
+      <a href="{{ url_for('admin_dashboard') }}">{{ 'Admin' if is_admin else 'Author Login' }}</a>
+      <a href="{{ url_for('health') }}">Health</a>
     </nav>
   </header>
 
   <main class="container">
-    {% with messages = get_flashed_messages() %}
-      {% if messages %}
-        {% for m in messages %}<div class="flash">{{ m }}</div>{% endfor %}
-      {% endif %}
-    {% endwith %}
-
-    {% if db_error %}
-      <div class="alert-error">{{ db_error }}</div>
-    {% endif %}
-
+    {% for m in get_flashed_messages() %}<div class="flash">{{ m }}</div>{% endfor %}
+    {% if db_error %}<div class="alert-error">{{ db_error }}</div>{% endif %}
     {% block content %}{% endblock %}
-
-    <footer class="footer">
-      <span>{{ profile.name }} · {{ profile.affiliation }}</span>
-      <span>Flask · PyMySQL · TiDB Cloud · Render</span>
+    <footer class="section" style="border-top: 1px solid var(--border); padding-top: 1.25rem; color: var(--muted); font-size: 0.84rem;">
+      {{ profile.name }} · {{ profile.affiliation }} · Flask + PyMySQL + TiDB Cloud + Render
     </footer>
   </main>
 
