@@ -5,29 +5,453 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ title or profile.name }}</title>
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
-    header { border-bottom: 1px solid #ddd; padding-bottom: 1rem; margin-bottom: 1.5rem; }
-    .meta { color: #555; font-size: 0.95rem; }
-    .card { border: 1px solid #e2e2e2; border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }
-    .flash { background: #eef6ff; border: 1px solid #9ec5fe; padding: 0.75rem; border-radius: 6px; margin-bottom: 1rem; }
-    .error { background: #fff0f0; border: 1px solid #f5c2c7; padding: 0.75rem; border-radius: 6px; margin-bottom: 1rem; }
-    form input, form textarea, form select { width: 100%; padding: 0.5rem; margin: 0.35rem 0 0.85rem; box-sizing: border-box; }
-    button { padding: 0.55rem 1rem; cursor: pointer; }
-    .filters a { margin-right: 0.75rem; }
+    :root {
+      --bg: #0f141b;
+      --surface: #161d27;
+      --surface-hover: #1c2533;
+      --border: #263142;
+      --text: #e6edf3;
+      --muted: #93a1b5;
+      --accent: #e0b057;
+      --accent-hover: #ecc475;
+      --accent-text: #14181f;
+      --ok-bg: rgba(34, 197, 94, 0.14);
+      --ok-border: rgba(34, 197, 94, 0.38);
+      --ok-text: #4ade80;
+      --err-bg: rgba(239, 68, 68, 0.14);
+      --err-border: rgba(239, 68, 68, 0.38);
+      --err-text: #fca5a5;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { color: var(--accent-hover); }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 1.25rem 3rem;
+    }
+
+    /* Top Header & Nav */
+    .topbar {
+      background: #121821;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 1rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sub {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 0.15rem;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.8rem;
+      font-weight: 500;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      color: var(--ok-text);
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ok-text);
+    }
+
+    .status-pill.error {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: var(--err-text);
+    }
+    .status-pill.error .status-dot { background: var(--err-text); }
+
+    .nav-strip {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+      display: flex;
+      gap: 1.25rem;
+      border-top: 1px solid var(--border);
+      overflow-x: auto;
+    }
+
+    .nav-strip a {
+      color: var(--muted);
+      font-size: 0.88rem;
+      padding: 0.65rem 0;
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+    }
+
+    .nav-strip a:hover,
+    .nav-strip a.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    /* Alerts */
+    .flash, .alert-error {
+      margin-top: 1.25rem;
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+
+    .flash {
+      background: rgba(224, 176, 87, 0.12);
+      border: 1px solid rgba(224, 176, 87, 0.35);
+      color: var(--accent-hover);
+    }
+
+    .alert-error {
+      background: var(--err-bg);
+      border: 1px solid var(--err-border);
+      color: var(--err-text);
+    }
+
+    /* Hero Card */
+    .hero {
+      margin-top: 1.5rem;
+      background: linear-gradient(135deg, #161e29 0%, #131a24 100%);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.65rem 1.75rem;
+    }
+
+    .hero h1 {
+      margin: 0 0 0.45rem;
+      font-size: 1.75rem;
+      letter-spacing: -0.02em;
+    }
+
+    .hero p {
+      margin: 0 0 1rem;
+      color: var(--muted);
+      max-width: 72ch;
+      font-size: 0.96rem;
+    }
+
+    .skills-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .skill-pill {
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 0.28rem 0.65rem;
+      border-radius: 6px;
+      background: #0f141b;
+      border: 1px solid var(--border);
+      color: #c9d4e3;
+    }
+
+    /* Two-column layout */
+    .layout {
+      margin-top: 1.5rem;
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr);
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 1.2rem;
+      letter-spacing: -0.01em;
+    }
+
+    /* Filter Pills */
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 1rem;
+    }
+
+    .filter-pill {
+      font-size: 0.8rem;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .filter-pill:hover {
+      background: var(--surface-hover);
+      color: var(--text);
+    }
+
+    .filter-pill.active {
+      background: rgba(224, 176, 87, 0.15);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Project Cards Grid */
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 1rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.15rem;
+      transition: border-color 0.15s, transform 0.15s;
+    }
+
+    .project-card:hover {
+      border-color: rgba(224, 176, 87, 0.55);
+      transform: translateY(-2px);
+    }
+
+    .project-card h3 {
+      margin: 0 0 0.5rem;
+      font-size: 1rem;
+      line-height: 1.35;
+    }
+
+    .project-card h3 a {
+      color: var(--text);
+    }
+
+    .project-card h3 a:hover {
+      color: var(--accent);
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+      background: rgba(224, 176, 87, 0.14);
+      border: 1px solid rgba(224, 176, 87, 0.35);
+      color: var(--accent);
+      margin-bottom: 0.5rem;
+    }
+
+    .stack-line {
+      font-size: 0.78rem;
+      color: #8fa3bd;
+      margin-bottom: 0.55rem;
+    }
+
+    .card-summary {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    /* Sidebar Forms */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .panel-title {
+      margin: 0 0 0.85rem;
+      font-size: 1.02rem;
+      font-weight: 600;
+    }
+
+    label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 0.25rem;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: #0d1218;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      color: var(--text);
+      padding: 0.55rem 0.7rem;
+      font-family: inherit;
+      font-size: 0.88rem;
+      margin-bottom: 0.75rem;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+
+    button {
+      width: 100%;
+      background: var(--accent);
+      color: var(--accent-text);
+      border: none;
+      border-radius: 7px;
+      padding: 0.6rem 1rem;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    button:hover { background: var(--accent-hover); }
+
+    /* Guestbook Notes */
+    .notes-list {
+      margin-top: 1rem;
+      border-top: 1px solid var(--border);
+      padding-top: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+    }
+
+    .note-item {
+      background: #0f141b;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.65rem 0.8rem;
+      font-size: 0.85rem;
+    }
+
+    .note-meta {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-left: 0.25rem;
+    }
+
+    .note-item p {
+      margin: 0.25rem 0 0;
+      color: #d6dfeb;
+    }
+
+    /* Detail page */
+    .detail-card {
+      margin-top: 1.5rem;
+      padding: 1.75rem;
+    }
+
+    .detail-card h1 {
+      margin: 0.25rem 0 0.5rem;
+      font-size: 1.6rem;
+    }
+
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 1.25rem 0;
+    }
+
+    .footer {
+      margin-top: 2.5rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
   </style>
 </head>
 <body>
-  <header>
-    <strong><a href="{{ url_for('index') }}">{{ profile.name }}</a></strong>
-    <div class="meta">{{ profile.headline }}</div>
-    <div class="meta">{{ profile.education }} · {{ profile.affiliation }}</div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <div class="brand-title"><a href="{{ url_for('index') }}" style="color: var(--text);">{{ profile.name }}</a></div>
+        <div class="brand-sub">{{ profile.headline }} · {{ profile.education }}</div>
+      </div>
+      {% if db_error %}
+        <span class="status-pill error"><span class="status-dot"></span>TiDB Cloud: Issue</span>
+      {% else %}
+        <span class="status-pill"><span class="status-dot"></span>TiDB Cloud: Connected</span>
+      {% endif %}
+    </div>
+    <nav class="nav-strip">
+      <a href="{{ url_for('index') }}" class="active">Home</a>
+      <a href="{{ url_for('index') }}#projects">Projects &amp; Case Studies</a>
+      <a href="{{ url_for('index') }}#add-project">Add Project</a>
+      <a href="{{ url_for('index') }}#guestbook">Guestbook</a>
+      <a href="{{ url_for('health') }}">API Health</a>
+    </nav>
   </header>
-  {% with messages = get_flashed_messages() %}
-    {% if messages %}
-      {% for m in messages %}<div class="flash">{{ m }}</div>{% endfor %}
+
+  <main class="container">
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        {% for m in messages %}<div class="flash">{{ m }}</div>{% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    {% if db_error %}
+      <div class="alert-error">{{ db_error }}</div>
     {% endif %}
-  {% endwith %}
-  {% if db_error %}<div class="error">{{ db_error }}</div>{% endif %}
-  {% block content %}{% endblock %}
+
+    {% block content %}{% endblock %}
+
+    <footer class="footer">
+      <span>{{ profile.name }} · {{ profile.affiliation }}</span>
+      <span>Powered by Flask · PyMySQL · TiDB Cloud · Render</span>
+    </footer>
+  </main>
 </body>
 </html>
