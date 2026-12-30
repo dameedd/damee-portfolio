@@ -54,8 +54,18 @@ _NOTE_RATE_MAX = 5
 _note_attempts: dict[str, list[float]] = defaultdict(list)
 
 
+ import ssl
+
 def get_db_connection():
-    ssl_cfg = {"ca": os.environ["TIDB_CA_PATH"]} if os.environ.get("TIDB_CA_PATH") else {}
+    ca_path = (os.environ.get("TIDB_CA_PATH") or "").strip()
+    if ca_path:
+        ssl_cfg = {"ca": ca_path}
+    else:
+        ctx = ssl.create_default_context()
+        ctx.check_hostname = True
+        ctx.verify_mode = ssl.CERT_REQUIRED
+        ssl_cfg = ctx
+
     return pymysql.connect(
         host=os.environ["TIDB_HOST"],
         port=int(os.environ.get("TIDB_PORT", "4000")),
