@@ -1,18 +1,42 @@
 {% extends "base.html" %}
 {% block content %}
   <section class="hero">
-    <h1>{{ profile.name }}</h1>
-    <p>{{ profile.bio }}</p>
-    <div class="skills-row">
-      <span class="skill-pill">Python</span>
-      <span class="skill-pill">SQL &amp; Oracle</span>
-      <span class="skill-pill">TiDB Cloud</span>
-      <span class="skill-pill">Apache Iceberg</span>
-      <span class="skill-pill">Trino</span>
-      <span class="skill-pill">MinIO</span>
-      <span class="skill-pill">Project Nessie</span>
-      <span class="skill-pill">Scikit-Learn</span>
-      <span class="skill-pill">BI &amp; Reporting</span>
+    <div class="hero-top">
+      <div>
+        <span class="eyebrow">Public-Safe Engineering &amp; Analytics Portfolio</span>
+        <h1>{{ profile.name }}</h1>
+        <p>{{ profile.bio }}</p>
+        <div class="skills-row">
+          <span class="skill-pill">Python</span>
+          <span class="skill-pill">SQL &amp; Oracle</span>
+          <span class="skill-pill">TiDB Cloud</span>
+          <span class="skill-pill">Apache Iceberg</span>
+          <span class="skill-pill">Trino</span>
+          <span class="skill-pill">MinIO</span>
+          <span class="skill-pill">Project Nessie</span>
+          <span class="skill-pill">Scikit-Learn</span>
+          <span class="skill-pill">BI &amp; Reporting</span>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-value" id="visible-count">{{ projects|length }}</div>
+          <div class="stat-label">Projects Shown</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-value">{{ categories|length }}</div>
+          <div class="stat-label">Domains</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-value">{{ notes|length }}</div>
+          <div class="stat-label">Guest Notes</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-value">Live</div>
+          <div class="stat-label">TiDB Cloud DB</div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -23,30 +47,39 @@
         <h2>Projects &amp; Case Studies</h2>
       </div>
 
-      <div class="filters">
-        <a href="{{ url_for('index') }}" class="filter-pill {% if not selected_category %}active{% endif %}">All</a>
-        {% for cat in categories %}
-          <a href="{{ url_for('index', category=cat) }}" class="filter-pill {% if selected_category == cat %}active{% endif %}">{{ cat }}</a>
-        {% endfor %}
+      <div class="toolbar">
+        <div class="filters">
+          <button type="button" class="filter-pill {% if not selected_category %}active{% endif %}" data-filter="all">All</button>
+          {% for cat in categories %}
+            <button type="button" class="filter-pill {% if selected_category == cat %}active{% endif %}" data-filter="{{ cat }}">{{ cat }}</button>
+          {% endfor %}
+        </div>
+
+        <div class="search-box">
+          <input id="project-search" type="search" placeholder="Search title, stack, or summary..." aria-label="Search projects">
+        </div>
       </div>
 
       <div class="projects-grid">
         {% for p in projects %}
-          <article class="card project-card">
+          <article class="card project-card"
+                   data-category="{{ p.category }}"
+                   data-search="{{ (p.title ~ ' ' ~ p.category ~ ' ' ~ p.stack ~ ' ' ~ p.summary)|lower }}">
+            <span class="badge">{{ p.category }}</span>
             <h3><a href="{{ url_for('project_detail', slug=p.slug) }}">{{ p.title }}</a></h3>
-            <div class="badge">{{ p.category }}</div>
             <div class="stack-line">{{ p.stack }}</div>
             <p class="card-summary">{{ p.summary }}</p>
+            <a class="card-link" href="{{ url_for('project_detail', slug=p.slug) }}">View case study →</a>
           </article>
-        {% else %}
-          <div class="card">
-            <p class="card-summary">No projects match this filter yet.</p>
-          </div>
         {% endfor %}
+
+        <div id="empty-projects" class="card empty-state" style="{% if projects %}display:none;{% endif %}">
+          No projects match your current search or category filter.
+        </div>
       </div>
     </section>
 
-    <!-- Right Sidebar: Add Project + Guestbook -->
+    <!-- Right Sidebar -->
     <aside class="sidebar">
       <section id="add-project" class="card">
         <h2 class="panel-title">Add a Project (TiDB Cloud)</h2>
@@ -68,24 +101,30 @@
           <label for="summary">Short Summary</label>
           <input id="summary" type="text" name="summary" placeholder="One-line overview" required>
 
-          <label for="details">Details</label>
-          <textarea id="details" name="details" rows="3" placeholder="Architecture, methodology, outcomes" required></textarea>
+          <div class="field-row">
+            <label for="details">Details</label>
+            <span class="char-count" id="details-count">0/1500</span>
+          </div>
+          <textarea id="details" name="details" rows="3" maxlength="1500" data-counter="details-count" placeholder="Architecture, methodology, outcomes" required></textarea>
 
           <button type="submit">Save Project</button>
         </form>
       </section>
 
       <section id="guestbook" class="card">
-        <h2 class="panel-title">Guestbook / Collaboration Notes</h2>
+        <h2 class="panel-title">Guestbook &amp; Notes</h2>
         <form method="post" action="{{ url_for('add_note') }}">
           <label for="sender_name">Your Name</label>
           <input id="sender_name" type="text" name="sender_name" placeholder="Your name" required>
 
-          <label for="sender_role">Role or Organization (optional)</label>
-          <input id="sender_role" type="text" name="sender_role" placeholder="e.g., Data Engineer">
+          <label for="sender_role">Role / Organization (optional)</label>
+          <input id="sender_role" type="text" name="sender_role" placeholder="e.g., BI Developer">
 
-          <label for="message">Message</label>
-          <textarea id="message" name="message" rows="2" placeholder="Leave a note..." required></textarea>
+          <div class="field-row">
+            <label for="message">Message</label>
+            <span class="char-count" id="note-count">0/500</span>
+          </div>
+          <textarea id="message" name="message" rows="2" maxlength="500" data-counter="note-count" placeholder="Leave a note..." required></textarea>
 
           <button type="submit">Post Note</button>
         </form>
