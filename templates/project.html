@@ -1,12 +1,23 @@
 {% extends "base.html" %}
+{% from "_diagrams.html" import arch_diagram %}
 {% block content %}
-  <article class="card detail-card">
+  <article class="card" style="margin-top:1.75rem; padding:2rem;">
     <span class="badge">{{ project.category }}</span>
-    <h1>{{ project.title }}</h1>
-    <div class="stack-line">{{ project.stack }}</div>
-    <p style="color: var(--text-secondary); font-size: 1.02rem;">{{ project.summary }}</p>
-    <hr class="divider">
-    <p style="white-space: pre-line; color: var(--text);">{{ project.details }}</p>
-    <p style="margin-top: 1.75rem;"><a href="{{ url_for('index') }}">← Back to portfolio</a></p>
+    <h1 style="margin:0.25rem 0 0.4rem;">{{ project.title }}</h1>
+    <div class="stack-line">{{ project.stack }}{% if project.key_metric %} · <strong style="color:var(--ok-text);">{{ project.key_metric }}</strong>{% endif %}</div>
+    <p style="color:var(--text-secondary); font-size:1.05rem;">{{ project.summary }}</p>
+
+    {{ arch_diagram(project.architecture_key) }}
+
+    <div class="case-grid">
+      <section class="card"><h3>Problem</h3><p style="white-space:pre-line; color:var(--text-secondary);">{{ project.problem_stmt }}</p></section>
+      <section class="card"><h3>Design &amp; Execution</h3><p style="white-space:pre-line; color:var(--text-secondary);">{{ project.design_notes }}</p></section>
+      <section class="card"><h3>Trade-offs</h3><p style="white-space:pre-line; color:var(--text-secondary);">{{ project.tradeoffs }}</p></section>
+    </div>
+
+    <div style="margin-top:1.75rem; display:flex; gap:1.25rem;">
+      <a href="{{ url_for('index') }}#projects">← Back to case studies</a>
+      {% if project.repo_url %}<a href="{{ project.repo_url }}" target="_blank" rel="noopener noreferrer">Repository ↗</a>{% endif %}
+    </div>
   </article>
 {% endblock %}
