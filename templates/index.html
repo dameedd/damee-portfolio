@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block content %}
+  <p>{{ profile.bio }}</p>
+
+  <h2>Projects & Case Studies</h2>
+  <div class="filters">
+    <a href="{{ url_for('index') }}">All</a>
+    {% for cat in categories %}
+      <a href="{{ url_for('index', category=cat) }}">{{ cat }}</a>
+    {% endfor %}
+  </div>
+  <br>
+  {% for p in projects %}
+    <div class="card">
+      <h3><a href="{{ url_for('project_detail', slug=p.slug) }}">{{ p.title }}</a></h3>
+      <div class="meta">{{ p.category }} · {{ p.stack }}</div>
+      <p>{{ p.summary }}</p>
+    </div>
+  {% else %}
+    <p>No projects match this filter yet.</p>
+  {% endfor %}
+
+  <h2>Add a Project (Stored in TiDB Cloud)</h2>
+  <form method="post" action="{{ url_for('add_project') }}">
+    <input type="text" name="title" placeholder="Project title" required>
+    <select name="category">
+      <option value="Data Engineering">Data Engineering</option>
+      <option value="BI & Analytics">BI & Analytics</option>
+      <option value="Data Science">Data Science</option>
+      <option value="Systems / CS">Systems / CS</option>
+    </select>
+    <input type="text" name="stack" placeholder="Tech stack (e.g., Python, Trino, Iceberg)">
+    <input type="text" name="summary" placeholder="Short summary" required>
+    <textarea name="details" rows="4" placeholder="Architecture, methodology, outcomes" required></textarea>
+    <button type="submit">Save Project</button>
+  </form>
+
+  <h2>Guestbook / Collaboration Notes</h2>
+  <form method="post" action="{{ url_for('add_note') }}">
+    <input type="text" name="sender_name" placeholder="Your name" required>
+    <input type="text" name="sender_role" placeholder="Role or organization (optional)">
+    <textarea name="message" rows="3" placeholder="Leave a note..." required></textarea>
+    <button type="submit">Post Note</button>
+  </form>
+
+  {% for n in notes %}
+    <div class="card">
+      <strong>{{ n.sender_name }}</strong>
+      {% if n.sender_role %}<span class="meta">({{ n.sender_role }})</span>{% endif %}
+      <p>{{ n.message }}</p>
+    </div>
+  {% endfor %}
+{% endblock %}
