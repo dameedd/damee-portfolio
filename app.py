@@ -1,4 +1,4 @@
- import os
+import os
 import re
 import secrets
 import ssl
@@ -14,6 +14,11 @@ from flask import (
 import pymysql
 from pymysql.cursors import DictCursor
 from werkzeug.security import check_password_hash
+
+try:
+    import certifi
+except ImportError:
+    certifi = None
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("FLASK_SECRET_KEY") or secrets.token_hex(32)
@@ -53,11 +58,14 @@ ADMIN_PASSWORD_HASH = os.environ.get("ADMIN_PASSWORD_HASH", "")
 _NOTE_RATE_WINDOW = 600.0
 _NOTE_RATE_MAX = 5
 _note_attempts: dict[str, list[float]] = defaultdict(list)
- 
+
+
 def get_db_connection():
     ca_path = (os.environ.get("TIDB_CA_PATH") or "").strip()
     if ca_path:
         ssl_cfg = {"ca": ca_path}
+    elif certifi is not None:
+        ssl_cfg = {"ca": certifi.where()}
     else:
         ctx = ssl.create_default_context()
         ctx.check_hostname = True
