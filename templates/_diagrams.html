@@ -1,0 +1,51 @@
+{% macro arch_diagram(arch_key) %}
+<div class="diagram-wrap" role="img" aria-label="Architecture flow diagram">
+  {% if arch_key == "ml" %}
+    <svg viewBox="0 0 680 110" width="100%" height="110">
+      <rect x="12" y="25" width="180" height="60" rx="8" fill="#151c26" stroke="#e2b354"/>
+      <text x="102" y="52" fill="#e8eef5" font-size="13" text-anchor="middle">Tabular Features</text>
+      <text x="102" y="70" fill="#8896aa" font-size="11" text-anchor="middle">Scaling &amp; Splits</text>
+      <line x1="192" y1="55" x2="245" y2="55" stroke="#e2b354" stroke-width="2"/>
+      <rect x="245" y="25" width="190" height="60" rx="8" fill="#151c26" stroke="#314158"/>
+      <text x="340" y="52" fill="#e8eef5" font-size="13" text-anchor="middle">SVM Kernels</text>
+      <text x="340" y="70" fill="#8896aa" font-size="11" text-anchor="middle">Linear · RBF · C/Gamma</text>
+      <line x1="435" y1="55" x2="488" y2="55" stroke="#e2b354" stroke-width="2"/>
+      <rect x="488" y="25" width="180" height="60" rx="8" fill="#151c26" stroke="#4ade80"/>
+      <text x="578" y="52" fill="#e8eef5" font-size="13" text-anchor="middle">Benchmarks</text>
+      <text x="578" y="70" fill="#8896aa" font-size="11" text-anchor="middle">Margin &amp; Latency</text>
+    </svg>
+  {% elif arch_key == "systems" %}
+    <svg viewBox="0 0 680 110" width="100%" height="110">
+      <rect x="12" y="25" width="175" height="60" rx="8" fill="#151c26" stroke="#e2b354"/>
+      <text x="99" y="52" fill="#e8eef5" font-size="13" text-anchor="middle">Go WebSockets</text>
+      <text x="99" y="70" fill="#8896aa" font-size="11" text-anchor="middle">Client Connections</text>
+      <line x1="187" y1="55" x2="248" y2="55" stroke="#e2b354" stroke-width="2"/>
+      <rect x="248" y="25" width="184" height="60" rx="8" fill="#151c26" stroke="#314158"/>
+      <text x="340" y="52" fill="#e8eef5" font-size="13" text-anchor="middle">Redis Pub/Sub</text>
+      <text x="340" y="70" fill="#8896aa" font-size="11" text-anchor="middle">Room Fan-Out</text>
+      <line x1="432" y1="55" x2="493" y2="55" stroke="#e2b354" stroke-width="2"/>
+      <rect x="493" y="25" width="175" height="60" rx="8" fill="#151c26" stroke="#4ade80"/>
+      <text x="580" y="52" fill="#e8eef5" font-size="13" text-anchor="middle">State Store</text>
+      <text x="580" y="70" fill="#8896aa" font-size="11" text-anchor="middle">Ordering &amp; Replay</text>
+    </svg>
+  {% else %}
+    <svg viewBox="0 0 680 110" width="100%" height="110">
+      <rect x="12" y="25" width="150" height="60" rx="8" fill="#151c26" stroke="#e2b354"/>
+      <text x="87" y="52" fill="#e8eef5" font-size="13" text-anchor="middle">MinIO (S3)</text>
+      <text x="87" y="70" fill="#8896aa" font-size="11" text-anchor="middle">Object Storage</text>
+      <line x1="162" y1="55" x2="196" y2="55" stroke="#e2b354" stroke-width="2"/>
+      <rect x="196" y="25" width="150" height="60" rx="8" fill="#151c26" stroke="#314158"/>
+      <text x="271" y="52" fill="#e8eef5" font-size="13" text-anchor="middle">Iceberg + Nessie</text>
+      <text x="271" y="70" fill="#8896aa" font-size="11" text-anchor="middle">ACID &amp; Branching</text>
+      <line x1="346" y1="55" x2="380" y2="55" stroke="#e2b354" stroke-width="2"/>
+      <rect x="380" y="25" width="140" height="60" rx="8" fill="#151c26" stroke="#4ade80"/>
+      <text x="450" y="52" fill="#e8eef5" font-size="13" text-anchor="middle">Trino SQL</text>
+      <text x="450" y="70" fill="#8896aa" font-size="11" text-anchor="middle">Pushdown Queries</text>
+      <line x1="520" y1="55" x2="544" y2="55" stroke="#e2b354" stroke-width="2"/>
+      <rect x="544" y="25" width="124" height="60" rx="8" fill="#151c26" stroke="#314158"/>
+      <text x="606" y="52" fill="#e8eef5" font-size="13" text-anchor="middle">BI Layer</text>
+      <text x="606" y="70" fill="#8896aa" font-size="11" text-anchor="middle">Public Views</text>
+    </svg>
+  {% endif %}
+</div>
+{% endmacro %}
