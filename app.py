@@ -9,9 +9,9 @@ app = Flask(__name__)
 app.secret_key = os.environ.get("FLASK_SECRET_KEY", "change-me-in-production")
 
 PROFILE = {
-    "name": "Damee Diriba",
-    "headline": "Data Analyst · BI Developer · Data Scientist · Data Engineer",
-    "education": "B.Sc. Computer Science | B.Sc. Data Science (Candidate)",
+    "name": "Damee Diriba Damessa",
+    "headline": "Senior Data Analyst · BI Developer · Data Scientist · Data Engineer",
+    "education": "B.Sc. Computer Science | M.Sc. Data Science (Candidate)",
     "affiliation": "Cooperative Bank of Oromia (Public-Safe Portfolio)",
     "bio": (
         "Building analytical pipelines, BI reporting architectures, and applied "
