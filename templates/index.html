@@ -21,15 +21,15 @@
 
       <div class="stats-grid">
         <div class="stat-box">
-          <div class="stat-value" id="visible-count">{{ projects|length }}</div>
+          <div class="stat-value" id="visible-count" data-count="{{ projects|length }}">{{ projects|length }}</div>
           <div class="stat-label">Projects Shown</div>
         </div>
         <div class="stat-box">
-          <div class="stat-value">{{ categories|length }}</div>
+          <div class="stat-value" data-count="{{ categories|length }}">{{ categories|length }}</div>
           <div class="stat-label">Domains</div>
         </div>
         <div class="stat-box">
-          <div class="stat-value">{{ notes|length }}</div>
+          <div class="stat-value" data-count="{{ notes|length }}">{{ notes|length }}</div>
           <div class="stat-label">Guest Notes</div>
         </div>
         <div class="stat-box">
