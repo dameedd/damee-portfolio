@@ -1,12 +1,12 @@
 {% extends "base.html" %}
 {% block content %}
   <article class="card detail-card">
-    <div class="badge">{{ project.category }}</div>
+    <span class="badge">{{ project.category }}</span>
     <h1>{{ project.title }}</h1>
     <div class="stack-line">{{ project.stack }}</div>
-    <p style="color: var(--muted); font-size: 1rem;">{{ project.summary }}</p>
+    <p style="color: var(--text-secondary); font-size: 1.02rem;">{{ project.summary }}</p>
     <hr class="divider">
-    <p style="white-space: pre-line;">{{ project.details }}</p>
-    <p style="margin-top: 1.5rem;"><a href="{{ url_for('index') }}">← Back to portfolio</a></p>
+    <p style="white-space: pre-line; color: var(--text);">{{ project.details }}</p>
+    <p style="margin-top: 1.75rem;"><a href="{{ url_for('index') }}">← Back to portfolio</a></p>
   </article>
 {% endblock %}
