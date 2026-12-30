@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block content %}
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-top:1.75rem; gap:1rem; flex-wrap:wrap;">
+    <h1 style="margin:0;">Case Study Authoring &amp; Moderation</h1>
+    <form method="post" action="{{ url_for('admin_logout') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn btn-secondary">Sign Out</button>
+    </form>
+  </div>
+
+  <section class="card section">
+    <h2 style="margin-top:0;">Publish Case Study</h2>
+    <form method="post" action="{{ url_for('admin_create_project') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="case-grid" style="margin-top:0;">
+        <div><label>Title</label><input name="title" required></div>
+        <div>
+          <label>Category</label>
+          <select name="category">
+            {% for cat in categories %}<option value="{{ cat }}">{{ cat }}</option>{% endfor %}
+          </select>
+        </div>
+        <div>
+          <label>Diagram Key</label>
+          <select name="architecture_key">
+            <option value="lakehouse">Lakehouse</option>
+            <option value="ml">ML / Benchmarks</option>
+            <option value="systems">Distributed Systems</option>
+          </select>
+        </div>
+      </div>
+      <div class="case-grid" style="margin-top:0;">
+        <div><label>Tech Stack</label><input name="stack" placeholder="MinIO, Iceberg, Nessie, Trino"></div>
+        <div><label>Key Metric / Outcome</label><input name="key_metric" placeholder="e.g., Zero HDFS dependency"></div>
+        <div><label>Repo URL (https/http)</label><input name="repo_url" placeholder="https://github.com/..."></div>
+      </div>
+      <label>Short Summary</label>
+      <input name="summary" required>
+      <label>Problem Statement</label>
+      <textarea name="problem_stmt" rows="3" required></textarea>
+      <label>Design &amp; Execution</label>
+      <textarea name="design_notes" rows="3"></textarea>
+      <label>Trade-offs &amp; Limitations</label>
+      <textarea name="tradeoffs" rows="2"></textarea>
+      <div style="display:flex; gap:1.25rem; align-items:center; margin-bottom:1rem;">
+        <label style="margin:0; display:flex; gap:0.4rem; align-items:center;"><input type="checkbox" name="featured" style="width:auto; margin:0;"> Featured</label>
+        <label style="margin:0; display:flex; gap:0.4rem; align-items:center;">Order <input type="number" name="sort_order" value="100" style="width:90px; margin:0;"></label>
+      </div>
+      <button type="submit" class="btn btn-primary">Publish to TiDB Cloud</button>
+    </form>
+  </section>
+
+  <section class="card section">
+    <h2 style="margin-top:0;">Guest Notes Queue</h2>
+    <table class="admin-table">
+      <thead><tr><th>Sender</th><th>Note</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for n in notes %}
+          <tr>
+            <td><strong>{{ n.sender_name }}</strong><br><span style="color:var(--muted);">{{ n.sender_role }}</span></td>
+            <td>{{ n.message }}</td>
+            <td>{{ 'Approved' if n.is_approved else 'Pending' }}</td>
+            <td class="row-actions">
+              {% if not n.is_approved %}
+                <form method="post" action="{{ url_for('admin_approve_note', note_id=n.id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-secondary">Approve</button>
+                </form>
+              {% endif %}
+              <form method="post" action="{{ url_for('admin_delete_note', note_id=n.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-danger">Delete</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+{% endblock %}
