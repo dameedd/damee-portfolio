@@ -148,3 +148,43 @@ if (track) {
   new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; if (visible) start(); }).observe(track);
   document.getElementById("theme-toggle")?.addEventListener("click", start);
 }
+
+// Send a message without reloading, and say clearly whether it arrived.
+const noteForm = document.getElementById("note-form");
+noteForm?.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const button = noteForm.querySelector("button");
+  const box = document.getElementById("note-status");
+  const show = (kind, text) => {
+    const line = document.createElement("p");
+    line.className = `status ${kind}`;
+    line.textContent = text;
+    box.replaceChildren(line);
+  };
+  const label = button.textContent;
+  button.disabled = true;
+  button.textContent = "Sending…";
+  show("note-wait", "Sending your message…");
+  const limit = new AbortController();
+  const timer = setTimeout(() => limit.abort(), 90000);
+  try {
+    const response = await fetch(noteForm.action, {
+      method: "POST",
+      body: new FormData(noteForm),
+      headers: { "X-Requested-With": "fetch" },
+      signal: limit.signal,
+    });
+    const result = await response.json().catch(() => ({
+      ok: false,
+      message: "Not sent. Copy your message, reload the page and try again.",
+    }));
+    show(result.ok ? "note-ok" : "note-error", result.message);
+    if (result.ok) noteForm.reset();
+  } catch (error) {
+    show("note-error", "Could not confirm it was sent. Check your connection and try again.");
+  } finally {
+    clearTimeout(timer);
+    button.disabled = false;
+    button.textContent = label;
+  }
+});
