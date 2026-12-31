@@ -1,41 +1,24 @@
-:root {
-  --bg: #0b0f14;
-  --bg-elevated: #111720;
-  --surface: #151c26;
-  --surface-hover: #1b2432;
-  --border: #243041;
-  --border-strong: #314158;
-  --text: #e8eef5;
-  --text-secondary: #b4c0d0;
-  --muted: #8896aa;
-  --accent: #e2b354;
-  --accent-hover: #edc470;
-  --accent-soft: rgba(226, 179, 84, 0.14);
-  --accent-text: #11151b;
-  --ok-bg: rgba(34, 197, 94, 0.12);
-  --ok-border: rgba(34, 197, 94, 0.35);
-  --ok-text: #4ade80;
-  --err-bg: rgba(239, 68, 68, 0.12);
-  --err-border: rgba(239, 68, 68, 0.35);
-  --err-text: #fca5a5;
-  --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
-  --radius: 12px;
-  --radius-sm: 8px;
-}
+@font-face { font-family: "Display"; src: url("../fonts/display.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: "Body"; src: url("../fonts/body-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Body"; src: url("../fonts/body-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
 
+/* Change these colours to restyle the whole site. */
+:root {
+  color-scheme: dark;
+  --bg: #0d1638; --bg-elevated: #111d47; --surface: #17255a;
+  --border: #2a3b7a; --border-strong: #3d52a0;
+  --text: #eef2ff; --text-secondary: #c9d3f5; --muted: #9dabdc;
+  --aqua: #3fe0d0; --sun: #ffc04d; --coral: #ff7a93; --violet: #a993ff;
+  --accent: #3fe0d0; --accent-hover: #8ff2e8; --accent-soft: rgba(63, 224, 208, .14); --accent-text: #08122f;
+  --ok-text: #6ee7a8; --err-text: #ffb4c0; --err-border: #a8475d;
+  --radius: 20px; --radius-sm: 10px;
+}
 [data-theme="light"] {
-  --bg: #f4f6f9;
-  --bg-elevated: #ffffff;
-  --surface: #ffffff;
-  --surface-hover: #f8fafc;
-  --border: #dde3ec;
-  --border-strong: #c6d0de;
-  --text: #111827;
-  --text-secondary: #374151;
-  --muted: #64748b;
-  --accent: #b7791f;
-  --accent-hover: #975a16;
-  --accent-soft: rgba(183, 121, 31, 0.12);
-  --accent-text: #ffffff;
-  --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+  color-scheme: light;
+  --bg: #f2f5ff; --bg-elevated: #ffffff; --surface: #ffffff;
+  --border: #d5defa; --border-strong: #b3c0ee;
+  --text: #101a42; --text-secondary: #2b376b; --muted: #55619a;
+  --aqua: #00857a; --sun: #9a6200; --coral: #c22f52; --violet: #5b3fd1;
+  --accent: #2b47d9; --accent-hover: #1a2fa8; --accent-soft: rgba(43, 71, 217, .1); --accent-text: #ffffff;
+  --ok-text: #0f7a45; --err-text: #b3203f; --err-border: #e59aaa;
 }

@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% if title %}{{ title }} · {% endif %}{{ s.name }}</title>
   <meta name="description" content="{{ s.headline }}">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%233fe0d0'/><circle cx='16' cy='16' r='5' fill='%230d1638'/></svg>">
   <script>try{if(localStorage.getItem("portfolio-theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}</script>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
@@ -16,7 +17,7 @@
       <nav>
         {% block nav %}<a href="{{ url_for('index') }}#projects">Projects</a>{% endblock %}
         <a href="{{ url_for('admin.dashboard') if is_admin else url_for('admin.login') }}">{{ 'Admin' if is_admin else 'Sign in' }}</a>
-        <button id="theme-toggle" type="button" class="btn small">Theme</button>
+        <button id="theme-toggle" type="button" class="btn small">Light / dark</button>
       </nav>
     </div>
   </header>

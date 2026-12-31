@@ -4,28 +4,50 @@
   {% if skills %}<a href="#skills">Skills</a>{% endif %}
   {% if experience %}<a href="#experience">Experience</a>{% endif %}
   {% if education %}<a href="#education">Education</a>{% endif %}
-  {% if s.show_guestbook == '1' %}<a href="#guestbook">Notes</a>{% endif %}
+  {% if s.show_guestbook == '1' %}<a href="#guestbook">Contact</a>{% endif %}
 {% endblock %}
 {% block content %}
   {% if db_error %}<div class="flash">Some content is temporarily unavailable.</div>{% endif %}
   <section class="hero">
-    <div>
-      {% if s.eyebrow %}<p class="eyebrow">{{ s.eyebrow }}</p>{% endif %}
-      <h1>{{ s.name }}</h1>
-      <p class="headline">{{ s.headline }}</p>
-      <p class="pre muted">{{ s.bio }}</p>
-      <p class="muted">{{ s.education_line }}{% if s.location %} · {{ s.location }}{% endif %}</p>
+    <div class="hero-text">
+      {% if s.eyebrow %}<p class="muted">{{ s.eyebrow }}</p>{% endif %}
+      <h1>{{ s.tagline or s.name }}</h1>
+      {% set roles = s.headline.split('·')|map('trim')|select|list %}
+      {% if roles %}
+      <p class="who">I'm {{ s.name }}, <span id="role" data-roles="{{ roles|join('|') }}">{{ roles[0] }}</span></p>
+      {% endif %}
+      <p class="pre lead">{{ s.bio }}</p>
       <div class="actions">
-        {% if files.cv %}<a class="btn primary" href="{{ url_for('files', slot='cv', v=files.cv) }}">Download CV</a>{% endif %}
+        {% if projects %}<a class="btn primary" href="#projects">See my work</a>{% endif %}
+        {% if files.cv %}<a class="btn" href="{{ url_for('files', slot='cv', v=files.cv) }}">Download CV</a>{% endif %}
         {% for l in links %}<a class="btn" href="{{ l.url }}" rel="noopener noreferrer">{{ l.label }}</a>{% endfor %}
       </div>
+      <p class="muted small-text">{{ s.education_line }}{% if s.location %}<br>{{ s.location }}{% endif %}</p>
     </div>
     {% if files.photo %}<img class="photo" src="{{ url_for('files', slot='photo', v=files.photo) }}" alt="Photo of {{ s.name }}">{% endif %}
   </section>
 
+  {% if pipeline %}
+  <section class="pipeline" aria-label="How data moves through my work">
+    <div class="pipe-head">
+      <h2>Follow an event through my stack</h2>
+      <button type="button" class="btn small" id="send-event">Send an event</button>
+    </div>
+    <div class="track">
+      <canvas id="flow" aria-hidden="true"></canvas>
+      {% for st in pipeline %}
+      <button type="button" class="stage" aria-pressed="{{ 'true' if loop.first else 'false' }}" data-note="{{ st.note }}">
+        <strong>{{ st.title }}</strong><span>{{ st.tool }}</span>
+      </button>
+      {% endfor %}
+    </div>
+    <p id="stage-note" class="stage-note" aria-live="polite">{{ pipeline[0].note }}</p>
+  </section>
+  {% endif %}
+
   {% if highlights %}
-  <div class="grid section">
-    {% for h in highlights %}<div class="card"><strong class="metric">{{ h.metric }}</strong><div class="muted">{{ h.label }}</div></div>{% endfor %}
+  <div class="highlights section">
+    {% for h in highlights %}<div><strong>{{ h.metric }}</strong><p>{{ h.label }}</p></div>{% endfor %}
   </div>
   {% endif %}
 
@@ -39,29 +61,33 @@
       </div>
       <input id="project-search" type="search" placeholder="Search projects" aria-label="Search projects">
     </div>
-    <div class="grid">
+    <div class="projects">
       {% for p in projects %}
-      <article class="card project" data-category="{{ p.category }}" data-search="{{ [p.title, p.category, p.stack, p.summary, p.key_metric]|join(' ')|lower }}">
+      <article class="card project tone-{{ loop.index0 % 4 }}" style="view-transition-name: project-{{ p.id }}" data-category="{{ p.category }}" data-search="{{ [p.title, p.category, p.stack, p.summary, p.key_metric]|join(' ')|lower }}">
         <span class="badge">{{ p.category }}</span>
-        <h3><a href="{{ url_for('project_detail', slug=p.slug) }}">{{ p.title }}</a></h3>
-        <p class="muted small-text">{{ p.stack }}</p>
-        <p class="grow">{{ p.summary }}</p>
-        {% if p.key_metric %}<p class="metric small-text">{{ p.key_metric }}</p>{% endif %}
-        <div class="actions">
-          <a href="{{ url_for('project_detail', slug=p.slug) }}">Read more →</a>
-          {% if p.repo_url %}<a href="{{ p.repo_url }}" target="_blank" rel="noopener noreferrer">Code ↗</a>{% endif %}
-        </div>
+        <h3><a class="cover" href="{{ url_for('project_detail', slug=p.slug) }}">{{ p.title }}</a></h3>
+        <p>{{ p.summary }}</p>
+        {% if p.key_metric %}<p class="metric">{{ p.key_metric }}</p>{% endif %}
+        <ul class="chips">{% for t in (p.stack or '').split(',') if t|trim %}<li>{{ t|trim }}</li>{% endfor %}</ul>
+        {% if p.repo_url %}<a class="code-link" href="{{ p.repo_url }}" target="_blank" rel="noopener noreferrer">View code</a>{% endif %}
       </article>
       {% endfor %}
     </div>
-    <p id="no-results" class="muted" hidden>No projects match.</p>
+    <p id="no-results" class="muted" hidden>No projects match. Try another word or choose All.</p>
   </section>
   {% endif %}
 
   {% if skills %}
   <section id="skills" class="section">
     <h2>{{ s.skills_heading }}</h2>
-    <div class="grid">{% for k in skills %}<div class="card"><h3>{{ k.title }}</h3><p class="pre muted">{{ k['items'] }}</p></div>{% endfor %}</div>
+    <div class="skills">
+      {% for k in skills %}
+      <div class="skill-row tone-{{ loop.index0 % 4 }}">
+        <h3>{{ k.title }}</h3>
+        <ul class="chips big">{% for t in k['items'].replace('\n', ',').split(',') if t|trim %}<li>{{ t|trim }}</li>{% endfor %}</ul>
+      </div>
+      {% endfor %}
+    </div>
   </section>
   {% endif %}
 
@@ -69,14 +95,16 @@
     {% if rows %}
     <section id="{{ id }}" class="section">
       <h2>{{ heading }}</h2>
+      <div class="timeline">
       {% for r in rows %}
-      <article class="card entry">
+      <article>
         <h3>{{ r[title_key] }}</h3>
-        <p class="muted">{{ r[sub_key] }}{% if r.period %} · {{ r.period }}{% endif %}</p>
+        <p class="muted">{{ r[sub_key] }}{% if r.period %}, {{ r.period }}{% endif %}</p>
         {% if r.description %}<p class="pre">{{ r.description }}</p>{% endif %}
-        {% if r.url %}<a href="{{ r.url }}" target="_blank" rel="noopener noreferrer">Verify ↗</a>{% endif %}
+        {% if r.url %}<a href="{{ r.url }}" target="_blank" rel="noopener noreferrer">Verify certificate</a>{% endif %}
       </article>
       {% endfor %}
+      </div>
     </section>
     {% endif %}
   {% endmacro %}
@@ -89,20 +117,21 @@
   {% endfor %}
 
   {% if s.show_guestbook == '1' %}
-  <section id="guestbook" class="section two">
+  <section id="guestbook" class="section contact">
     <div>
-      <h2>Notes</h2>
+      <h2>{{ s.contact_heading }}</h2>
+      <p class="muted">Working on a data problem, or want to compare notes? Leave a message.</p>
       {% for n in notes %}
-        <article class="card entry"><strong>{{ n.sender_name }}</strong>{% if n.sender_role %}<span class="muted"> · {{ n.sender_role }}</span>{% endif %}<p class="pre">{{ n.message }}</p></article>
-      {% else %}<p class="muted">No notes yet.</p>{% endfor %}
+        <blockquote><p class="pre">{{ n.message }}</p><cite>{{ n.sender_name }}{% if n.sender_role %}, {{ n.sender_role }}{% endif %}</cite></blockquote>
+      {% endfor %}
     </div>
     <form class="card" method="post" action="{{ url_for('submit_note') }}">
-      <h3>Leave a note</h3>
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-      <label>Name<input name="sender_name" maxlength="120" required></label>
+      <label>Your name<input name="sender_name" maxlength="120" required></label>
       <label>Role or organization<input name="sender_role" maxlength="160"></label>
-      <label>Message<textarea name="message" rows="3" maxlength="500" required></textarea></label>
-      <button class="btn primary">Submit for review</button>
+      <label>Message<textarea name="message" rows="4" maxlength="500" required></textarea></label>
+      <button class="btn primary">Send message</button>
+      <p class="muted small-text">Messages appear publicly only after I approve them.</p>
     </form>
   </section>
   {% endif %}

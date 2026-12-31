@@ -89,7 +89,7 @@ def health():
 
 @app.get("/")
 def index():
-    names = ("categories", "highlights", "skills", "experience", "education",
+    names = ("pipeline", "categories", "highlights", "skills", "experience", "education",
              "certificates", "sections")
     data = {name: [] for name in (*names, "projects", "notes")}
     db_error = False

@@ -78,27 +78,66 @@ def migrate():
     seed()
 
 
+def insert_rows(cur, name):
+    table = COLLECTIONS[name]["table"]
+    for position, row in enumerate(SEED[name], 1):
+        cols = [*row, "sort_order"]
+        cur.execute(f"INSERT INTO `{table}` ({', '.join(cols)}) "
+                    f"VALUES ({', '.join(['%s'] * len(cols))})",
+                    [*row.values(), position * 10])
+
+
+# Starting text of the first release. It is replaced only if you never edited it.
+OLD_SETTINGS = {
+    "bio": ("Designing analytical pipelines, BI reporting architectures, and applied "
+            "machine learning workflows with emphasis on SQL clarity, predicate "
+            "pushdown, and reproducible storage."),
+    "eyebrow": "Public-Safe Portfolio",
+    "projects_heading": "Featured Case Studies",
+    "skills_heading": "Capabilities",
+}
+OLD_TITLES = {
+    "highlights": ("metric", ["Lakehouse", "SQL / BI", "Systems"]),
+    "skills": ("title", ["Lakehouse & ETL", "SQL & BI Architecture", "Applied ML & Systems"]),
+}
+
+
+def upgrade_content(cur):
+    """Once: bring the livelier starting text to a site set up before it."""
+    if not cur.execute("INSERT IGNORE INTO cms_settings (skey, sval) VALUES ('_content_v2', '1')"):
+        return
+    for key, value in DEFAULT_SETTINGS.items():
+        cur.execute("INSERT IGNORE INTO cms_settings (skey, sval) VALUES (%s, %s)", (key, value))
+        if key in OLD_SETTINGS:
+            cur.execute("UPDATE cms_settings SET sval = %s WHERE skey = %s AND sval = %s",
+                        (value, key, OLD_SETTINGS[key]))
+    for name, (column, old) in OLD_TITLES.items():
+        table = COLLECTIONS[name]["table"]
+        cur.execute(f"SELECT `{column}` AS t FROM `{table}` ORDER BY sort_order, id")
+        if [r["t"] for r in cur.fetchall()] == old:
+            cur.execute(f"DELETE FROM `{table}`")
+            insert_rows(cur, name)
+    cur.execute("SELECT COUNT(*) AS n FROM cms_pipeline")
+    if not cur.fetchone()["n"]:
+        insert_rows(cur, "pipeline")
+
+
 def seed():
     """Fill in starting content exactly once, in a single transaction."""
     with cursor() as cur:
         first_time = cur.execute(
             "INSERT IGNORE INTO cms_settings (skey, sval) VALUES ('_seeded', '1')")
         if not first_time:
+            upgrade_content(cur)
             return
+        cur.execute("INSERT IGNORE INTO cms_settings (skey, sval) VALUES ('_content_v2', '1')")
         for key, value in DEFAULT_SETTINGS.items():
             cur.execute("INSERT IGNORE INTO cms_settings (skey, sval) VALUES (%s, %s)",
                         (key, value))
-        for name, rows in SEED.items():
-            table = COLLECTIONS[name]["table"]
-            cur.execute(f"SELECT COUNT(*) AS n FROM `{table}`")
-            if cur.fetchone()["n"]:
-                continue
-            for position, row in enumerate(rows, 1):
-                cols = [*row, "sort_order"]
-                cur.execute(
-                    f"INSERT INTO `{table}` ({', '.join(cols)}) "
-                    f"VALUES ({', '.join(['%s'] * len(cols))})",
-                    [*row.values(), position * 10])
+        for name in SEED:
+            cur.execute(f"SELECT COUNT(*) AS n FROM `{COLLECTIONS[name]['table']}`")
+            if not cur.fetchone()["n"]:
+                insert_rows(cur, name)
         for key, steps in LEGACY_DIAGRAMS.items():
             cur.execute("""UPDATE projects SET flow_steps = %s
                            WHERE architecture_key = %s

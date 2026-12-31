@@ -28,9 +28,123 @@ function applyFilter() {
   if (empty) empty.hidden = shown > 0;
 }
 
+const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 buttons.forEach((button) => button.addEventListener("click", () => {
   buttons.forEach((b) => b.classList.toggle("active", b === button));
   category = button.dataset.filter;
-  applyFilter();
+  if (document.startViewTransition && !still) document.startViewTransition(applyFilter);
+  else applyFilter();
 }));
 search?.addEventListener("input", applyFilter);
+
+// Soft light that follows the pointer across a project card.
+document.querySelectorAll(".project").forEach((card) => {
+  card.addEventListener("pointermove", (e) => {
+    const box = card.getBoundingClientRect();
+    card.style.setProperty("--x", `${e.clientX - box.left}px`);
+    card.style.setProperty("--y", `${e.clientY - box.top}px`);
+  });
+});
+
+// Rotate through the roles in the hero.
+const role = document.getElementById("role");
+const roles = role?.dataset.roles.split("|") || [];
+if (roles.length > 1 && !still) {
+  let index = 0;
+  setInterval(() => {
+    role.classList.add("out");
+    setTimeout(() => {
+      index = (index + 1) % roles.length;
+      role.textContent = roles[index];
+      role.classList.remove("out");
+    }, 250);
+  }, 2800);
+}
+
+// The pipeline: events drift between stages; visitors can pick a stage or send one through.
+const track = document.querySelector(".track");
+if (track) {
+  const canvas = document.getElementById("flow");
+  const ctx = canvas.getContext("2d");
+  const stages = [...track.querySelectorAll(".stage")];
+  const note = document.getElementById("stage-note");
+  let points = [], sent = [], visible = true, frame = 0;
+
+  const select = (stage) => {
+    stages.forEach((s) => s.setAttribute("aria-pressed", String(s === stage)));
+    note.textContent = stage.dataset.note;
+  };
+  const flash = (stage) => {
+    stage.classList.add("hit");
+    setTimeout(() => stage.classList.remove("hit"), 450);
+  };
+  stages.forEach((s) => s.addEventListener("click", () => select(s)));
+
+  const measure = () => {
+    const box = track.getBoundingClientRect();
+    const scale = window.devicePixelRatio || 1;
+    canvas.width = box.width * scale;
+    canvas.height = box.height * scale;
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    points = stages.map((s) => ({ x: s.offsetLeft + s.offsetWidth / 2, y: s.offsetTop + s.offsetHeight / 2 }));
+  };
+
+  // t runs from 0 (first stage) to points.length - 1 (last stage).
+  const at = (t) => {
+    const i = Math.min(Math.floor(t), points.length - 2);
+    const f = t - i;
+    return { x: points[i].x + (points[i + 1].x - points[i].x) * f,
+             y: points[i].y + (points[i + 1].y - points[i].y) * f };
+  };
+  const dot = (p, r, colour) => {
+    ctx.fillStyle = colour;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+    ctx.fill();
+  };
+
+  let last = performance.now();
+  const draw = (now) => {
+    const seconds = Math.min((now - last) / 1000, 0.05);
+    last = now;
+    const css = getComputedStyle(document.documentElement);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const end = points.length - 1;
+    if (end > 0) {
+      ctx.strokeStyle = css.getPropertyValue("--border-strong");
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      points.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
+      ctx.stroke();
+      if (!still) {
+        for (let i = 0; i < end * 6; i += 1) dot(at((now / 2200 + i / 6) % end), 3.5, css.getPropertyValue("--aqua"));
+      }
+      sent = sent.filter((event) => {
+        const before = Math.floor(event.t);
+        event.t += seconds * 1.4;
+        if (Math.floor(event.t) > before && stages[Math.floor(event.t)]) {
+          flash(stages[Math.floor(event.t)]);
+          select(stages[Math.floor(event.t)]);
+        }
+        if (event.t >= end) return false;
+        dot(at(event.t), 9, css.getPropertyValue("--sun"));
+        return true;
+      });
+    }
+    frame = visible && (!still || sent.length) ? requestAnimationFrame(draw) : 0;
+  };
+  const start = () => { if (!frame) { last = performance.now(); frame = requestAnimationFrame(draw); } };
+
+  document.getElementById("send-event").addEventListener("click", () => {
+    select(stages[0]);
+    flash(stages[0]);
+    sent.push({ t: 0 });
+    track.scrollIntoView({ block: "nearest", behavior: still ? "auto" : "smooth" });
+    visible = true;
+    start();
+  });
+  new ResizeObserver(() => { measure(); start(); }).observe(track);
+  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; if (visible) start(); }).observe(track);
+  document.getElementById("theme-toggle")?.addEventListener("click", start);
+}

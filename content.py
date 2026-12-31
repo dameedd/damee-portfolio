@@ -28,6 +28,12 @@ COLLECTIONS = {
             field("featured", "Show first (featured)", "bool"),
         ],
     },
+    "pipeline": {
+        "table": "cms_pipeline", "label": "Pipeline animation", "title": "title",
+        "fields": [field("title", "Stage name", size=40, required=True),
+                   field("tool", "Tools shown under it", size=60),
+                   field("note", "What you do at this stage", "textarea", required=True)],
+    },
     "categories": {
         "table": "cms_categories", "label": "Categories", "title": "name",
         "fields": [field("name", "Name", size=80, required=True)],
@@ -78,7 +84,8 @@ COLLECTIONS = {
 
 SETTINGS = [
     field("name", "Your name", required=True),
-    field("headline", "Professional headline", size=300),
+    field("tagline", "Big headline on the home page", size=120),
+    field("headline", "Your roles (separate with ·, they rotate)", size=300),
     field("education_line", "Education line", size=300),
     field("eyebrow", "Small label above your name", size=120),
     field("bio", "About you", "textarea"),
@@ -89,6 +96,7 @@ SETTINGS = [
     field("experience_heading", "Experience heading", size=80),
     field("education_heading", "Education heading", size=80),
     field("certificates_heading", "Certificates heading", size=80),
+    field("contact_heading", "Contact and notes heading", size=80),
     field("show_guestbook", "Show the guestbook", "bool"),
 ]
 
@@ -97,14 +105,16 @@ DEFAULT_SETTINGS = {
     "name": "Damee Diriba Damessa",
     "headline": "Senior Data Analyst · BI Developer · Data Scientist · Data Engineer",
     "education_line": "B.Sc. Computer Science | M.Sc. Data Science (Candidate)",
-    "eyebrow": "Public-Safe Portfolio",
-    "bio": ("Designing analytical pipelines, BI reporting architectures, and applied "
-            "machine learning workflows with emphasis on SQL clarity, predicate "
-            "pushdown, and reproducible storage."),
+    "eyebrow": "",
+    "tagline": "I turn moving data into decisions you can trust.",
+    "contact_heading": "Say hello",
+    "bio": ("I build the path data travels: ingestion, streaming, lakehouse storage, "
+            "and the SQL and BI layer people use. I care about clear queries, "
+            "reproducible storage, and knowing where every number came from."),
     "location": "",
     "footer": "Public-Safe Portfolio",
-    "projects_heading": "Featured Case Studies",
-    "skills_heading": "Capabilities",
+    "projects_heading": "Things I have built",
+    "skills_heading": "What I work with",
     "experience_heading": "Experience",
     "education_heading": "Education",
     "certificates_heading": "Certificates",
@@ -115,14 +125,22 @@ SEED = {
     "categories": [{"name": n} for n in (
         "Data Engineering", "BI & Analytics", "Data Science", "Systems / CS")],
     "highlights": [
-        {"metric": "Lakehouse", "label": "MinIO, Iceberg, Nessie & Trino architecture"},
-        {"metric": "SQL / BI", "label": "Sanitized reporting views & pushdown patterns"},
-        {"metric": "Systems", "label": "Go, WebSockets & Redis fan-out prototypes"},
+        {"metric": "Streaming", "label": "Real-time event processing with Kafka and Flink"},
+        {"metric": "Lakehouse", "label": "Iceberg tables, versioned with Nessie"},
+        {"metric": "Analytics", "label": "Reporting views and features for banking analytics"},
     ],
     "skills": [
-        {"title": "Lakehouse & ETL", "items": "MinIO, Apache Iceberg, Project Nessie, Trino, Kafka, Flink, Airflow."},
-        {"title": "SQL & BI Architecture", "items": "Relational reporting views, predicate pushdown, TiDB Cloud & Oracle."},
-        {"title": "Applied ML & Systems", "items": "Python, scikit-learn, SVM benchmarking, Go services & Redis."},
+        {"title": "Move data", "items": "Apache NiFi, Apache Kafka, Apache Flink, Apache Spark"},
+        {"title": "Store it well", "items": "Apache Iceberg, Project Nessie, HDFS, MinIO"},
+        {"title": "Serve answers", "items": "SQL, Oracle, Trino, BI reporting"},
+        {"title": "Model and govern", "items": "Python, scikit-learn, Feature engineering, Data lineage"},
+    ],
+    "pipeline": [
+        {"title": "Ingest", "tool": "NiFi", "note": "Collect data from source systems and route it reliably."},
+        {"title": "Stream", "tool": "Kafka", "note": "Carry events as they happen, so consumers can read them at their own pace."},
+        {"title": "Process", "tool": "Flink, Spark", "note": "Clean, join and aggregate, in real time or in batches, and prepare features for models."},
+        {"title": "Store", "tool": "Iceberg, Nessie", "note": "Keep tables reliable and versioned, so results can be reproduced."},
+        {"title": "Serve", "tool": "Trino, Oracle, BI", "note": "Turn the tables into reporting views that answer real questions."},
     ],
 }
 
