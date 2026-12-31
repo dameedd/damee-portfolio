@@ -1,0 +1,13 @@
+{% extends "admin/_layout.html" %}
+{% block panel %}
+  <p><a class="btn primary" href="{{ url_for('admin.edit', name=name) }}">Add new</a> <span class="muted">Lower order numbers appear first.</span></p>
+  {% for r in rows %}
+    <div class="card row">
+      <div class="grow"><strong>{{ r[spec.title] }}</strong><div class="muted small-text">Order {{ r.sort_order }} · {{ 'Visible' if r.is_published else 'Hidden' }}</div></div>
+      <a class="btn small" href="{{ url_for('admin.edit', name=name, item_id=r.id) }}">Edit</a>
+      <form method="post" action="{{ url_for('admin.delete', name=name, item_id=r.id) }}" data-confirm="Delete “{{ r[spec.title] }}”? This cannot be undone.">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn small danger">Delete</button>
+      </form>
+    </div>
+  {% else %}<p class="muted">Nothing here yet. Empty sections are hidden on the public site.</p>{% endfor %}
+{% endblock %}
