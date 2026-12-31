@@ -8,7 +8,7 @@ from flask import (Blueprint, abort, current_app, flash, redirect,
 from werkzeug.security import check_password_hash
 from werkzeug.utils import secure_filename
 
-from content import COLLECTIONS, SETTINGS
+from content import COLLECTIONS, DEFAULT_SETTINGS, SETTINGS
 from db import cursor
 from security import (admin_required, check_csrf, client_ip, safe_next,
                       safe_url, too_many)
@@ -37,6 +37,9 @@ def read_form(fields):
         raw = (request.form.get(f["name"]) or "").strip()
         if f["kind"] == "bool":
             values[f["name"]] = 1 if raw else 0
+            continue
+        if f["kind"] == "choice":
+            values[f["name"]] = raw if raw in f["options"] else f["options"][0]
             continue
         if f["kind"] == "textarea":
             value = raw.replace("\r\n", "\n")[:10000]
@@ -125,7 +128,7 @@ def settings():
             return redirect(url_for("admin.settings"))
     with cursor() as cur:
         cur.execute("SELECT skey, sval FROM cms_settings")
-        item = {r["skey"]: r["sval"] for r in cur.fetchall()}
+        item = {**DEFAULT_SETTINGS, **{r["skey"]: r["sval"] for r in cur.fetchall()}}
         cur.execute("SELECT fkey, filename, version FROM cms_files")
         files = {r["fkey"]: r for r in cur.fetchall()}
     item["show_guestbook"] = item.get("show_guestbook") == "1"

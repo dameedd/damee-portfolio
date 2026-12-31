@@ -179,12 +179,53 @@ noteForm?.addEventListener("submit", async (event) => {
       message: "Not sent. Copy your message, reload the page and try again.",
     }));
     show(result.ok ? "note-ok" : "note-error", result.message);
+    notePopup(result.ok, result.message.replace(/^(Sent successfully\.|Not sent\.) /, ""));
     if (result.ok) noteForm.reset();
   } catch (error) {
     show("note-error", "Could not confirm it was sent. Check your connection and try again.");
+    notePopup(false, "Could not confirm it was sent. Check your connection and try again.");
   } finally {
     clearTimeout(timer);
     button.disabled = false;
     button.textContent = label;
   }
 });
+
+// Pop-up that announces the result of sending a message.
+function notePopup(ok, text) {
+  document.getElementById("note-popup")?.remove();
+  const popup = document.createElement("dialog");
+  popup.id = "note-popup";
+  popup.className = ok ? "popup sent" : "popup failed";
+  popup.setAttribute("aria-labelledby", "popup-title");
+  popup.innerHTML = '<form method="dialog"><div class="popup-icon" aria-hidden="true"></div><h3 id="popup-title"></h3><p></p><button class="btn primary">OK</button></form>';
+  popup.querySelector(".popup-icon").textContent = ok ? "✓" : "✕";
+  popup.querySelector("h3").textContent = ok ? "Message sent" : "Message not sent";
+  popup.querySelector("p").textContent = text;
+  document.body.append(popup);
+  popup.showModal();
+}
+
+// Phone menu.
+const menu = document.getElementById("menu");
+const menuButton = document.getElementById("menu-toggle");
+const setMenu = (open) => {
+  menu.classList.toggle("open", open);
+  menuButton.setAttribute("aria-expanded", String(open));
+  menuButton.textContent = open ? "Close" : "Menu";
+};
+menuButton?.addEventListener("click", () => setMenu(!menu.classList.contains("open")));
+menu?.addEventListener("click", (e) => { if (e.target.closest("a")) setMenu(false); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && menu?.classList.contains("open")) setMenu(false); });
+
+// Underline the menu link for the section being read.
+const menuLinks = [...document.querySelectorAll('#menu a[href^="#"]')];
+const markSection = () => {
+  let current = null;
+  menuLinks.forEach((link) => {
+    const section = document.querySelector(link.getAttribute("href"));
+    if (section && section.getBoundingClientRect().top < window.innerHeight * 0.4) current = link;
+  });
+  menuLinks.forEach((link) => link.classList.toggle("current", link === current));
+};
+if (menuLinks.length) window.addEventListener("scroll", markSection, { passive: true });

@@ -3,6 +3,8 @@
     {% set value = item.get(f.name) or '' %}
     {% if f.kind == 'bool' %}
       <label class="check"><input type="checkbox" name="{{ f.name }}" {% if item.get(f.name) %}checked{% endif %}> {{ f.label }}</label>
+    {% elif f.kind == 'choice' %}
+      <label>{{ f.label }}<select name="{{ f.name }}">{% for o in f.options %}<option value="{{ o }}" {% if o == value %}selected{% endif %}>{{ o|capitalize }}</option>{% endfor %}</select></label>
     {% else %}
       <label>{{ f.label }}{% if f.required %} *{% endif %}
         {% if f.kind == 'textarea' %}

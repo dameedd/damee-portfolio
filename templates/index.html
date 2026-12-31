@@ -8,10 +8,10 @@
 {% endblock %}
 {% block content %}
   {% if db_error %}<div class="flash">Some content is temporarily unavailable.</div>{% endif %}
-  <section class="hero">
+  <section class="hero {{ s.header_style }} photo-{{ s.photo_side }} {% if not files.photo %}no-photo{% endif %}">
     <div class="hero-text">
-      {% if s.eyebrow %}<p class="muted">{{ s.eyebrow }}</p>{% endif %}
-      <h1>{{ s.tagline or s.name }}</h1>
+      {% if s.eyebrow %}<p class="eyebrow">{{ s.eyebrow.split('·')|map('trim')|join(' / ') }}</p>{% endif %}
+      <h1 class="size-{{ s.headline_size }}">{% for part in (s.tagline or s.name).split('. ') %}<span>{{ part }}{% if not loop.last %}.{% endif %}</span> {% endfor %}</h1>
       {% set roles = s.headline.split('·')|map('trim')|select|list %}
       {% if roles %}
       <p class="who">I'm {{ s.name }}, <span id="role" data-roles="{{ roles|join('|') }}">{{ roles[0] }}</span></p>
@@ -19,13 +19,23 @@
       <p class="pre lead">{{ s.bio }}</p>
       <div class="actions">
         {% if projects %}<a class="btn primary" href="#projects">See my work</a>{% endif %}
+        {% if s.contact_button and s.show_guestbook == '1' %}<a class="btn" href="#guestbook">{{ s.contact_button }}</a>{% endif %}
         {% if files.cv %}<a class="btn" href="{{ url_for('files', slot='cv', v=files.cv) }}">Download CV</a>{% endif %}
-        {% for l in links %}<a class="btn" href="{{ l.url }}" rel="noopener noreferrer">{{ l.label }}</a>{% endfor %}
+        {% for l in links %}<a class="btn" href="{{ l.url }}" target="_blank" rel="noopener noreferrer">{{ l.label }}</a>{% endfor %}
       </div>
-      <p class="muted small-text">{{ s.education_line }}{% if s.location %}<br>{{ s.location }}{% endif %}</p>
+      <ul class="facts">
+        {% for part in s.education_line.split('|') if part|trim %}<li>{{ part|trim }}</li>{% endfor %}
+        {% if s.location %}<li>{{ s.location }}</li>{% endif %}
+      </ul>
     </div>
-    {% if files.photo %}<img class="photo" src="{{ url_for('files', slot='photo', v=files.photo) }}" alt="Photo of {{ s.name }}">{% endif %}
+    {% if files.photo %}<img class="photo {{ s.photo_shape }}" src="{{ url_for('files', slot='photo', v=files.photo) }}" alt="Photo of {{ s.name }}">{% endif %}
   </section>
+
+  {% if highlights %}
+  <div class="stats">
+    {% for h in highlights %}<div><span>{{ h.metric }}</span><strong>{{ h.label }}</strong></div>{% endfor %}
+  </div>
+  {% endif %}
 
   {% if pipeline %}
   <section class="pipeline" aria-label="How data moves through my work">
@@ -43,12 +53,6 @@
     </div>
     <p id="stage-note" class="stage-note" aria-live="polite">{{ pipeline[0].note }}</p>
   </section>
-  {% endif %}
-
-  {% if highlights %}
-  <div class="highlights section">
-    {% for h in highlights %}<div><strong>{{ h.metric }}</strong><p>{{ h.label }}</p></div>{% endfor %}
-  </div>
   {% endif %}
 
   {% if projects %}

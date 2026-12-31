@@ -5,9 +5,9 @@ input are created automatically on the next start.
 """
 
 
-def field(name, label, kind="text", size=200, required=False, help=""):
+def field(name, label, kind="text", size=200, required=False, help="", options=()):
     return {"name": name, "label": label, "kind": kind, "size": size,
-            "required": required, "help": help}
+            "required": required, "help": help, "options": options}
 
 
 COLLECTIONS = {
@@ -98,6 +98,11 @@ SETTINGS = [
     field("education_heading", "Education heading", size=80),
     field("certificates_heading", "Certificates heading", size=80),
     field("contact_heading", "Contact and notes heading", size=80),
+    field("header_style", "Header style", "choice", options=("banner", "split")),
+    field("headline_size", "Headline size", "choice", options=("medium", "small", "large")),
+    field("photo_side", "Photo position (split style only)", "choice", options=("right", "left")),
+    field("photo_shape", "Photo shape", "choice", options=("arch", "circle", "square")),
+    field("contact_button", "Contact button text (empty hides it)", size=40),
     field("show_guestbook", "Show the guestbook", "bool"),
 ]
 
@@ -109,6 +114,11 @@ DEFAULT_SETTINGS = {
     "eyebrow": "",
     "tagline": "I turn moving data into decisions you can trust.",
     "contact_heading": "Say hello",
+    "header_style": "banner",
+    "headline_size": "medium",
+    "photo_side": "right",
+    "photo_shape": "arch",
+    "contact_button": "Contact me",
     "bio": ("I build the path data travels: ingestion, streaming, lakehouse storage, "
             "and the SQL and BI layer people use. I care about clear queries, "
             "reproducible storage, and knowing where every number came from."),
