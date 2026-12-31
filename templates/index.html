@@ -1,92 +1,109 @@
 {% extends "base.html" %}
+{% block nav %}
+  {% if projects %}<a href="#projects">Projects</a>{% endif %}
+  {% if skills %}<a href="#skills">Skills</a>{% endif %}
+  {% if experience %}<a href="#experience">Experience</a>{% endif %}
+  {% if education %}<a href="#education">Education</a>{% endif %}
+  {% if s.show_guestbook == '1' %}<a href="#guestbook">Notes</a>{% endif %}
+{% endblock %}
 {% block content %}
-  <section id="overview" class="hero reveal-ready">
-    <span class="eyebrow">{{ profile.affiliation }}</span>
-    <h1>{{ profile.name }}</h1>
-    <p>{{ profile.bio }}</p>
-    <div class="proof-grid">
-      {% for pt in profile.proof_points %}
-        <div class="proof-card">
-          <div class="proof-metric">{{ pt.metric }}</div>
-          <div class="proof-label">{{ pt.label }}</div>
-        </div>
-      {% endfor %}
-    </div>
-  </section>
-
-  <section id="projects" class="section">
-    <h2>Featured Case Studies</h2>
-    <div class="toolbar">
-      <div class="filters">
-        <button type="button" class="filter-pill {% if not selected_category %}active{% endif %}" data-filter="all">All</button>
-        {% for cat in categories %}
-          <button type="button" class="filter-pill {% if selected_category == cat %}active{% endif %}" data-filter="{{ cat }}">{{ cat }}</button>
-        {% endfor %}
-      </div>
-      <div class="search-box">
-        <input id="project-search" type="search" placeholder="Filter by stack, topic, or metric...">
-      </div>
-    </div>
-
-    <div class="projects-grid">
-      {% for p in projects %}
-        <article class="card project-card reveal-ready"
-                 data-category="{{ p.category }}"
-                 data-search="{{ (p.title ~ ' ' ~ p.category ~ ' ' ~ p.stack ~ ' ' ~ p.summary ~ ' ' ~ p.key_metric)|lower }}">
-          <span class="badge">{{ p.category }}</span>
-          <h3><a href="{{ url_for('project_detail', slug=p.slug) }}">{{ p.title }}</a></h3>
-          <div class="stack-line">{{ p.stack }}</div>
-          {% if p.key_metric %}<div class="metric-tag">{{ p.key_metric }}</div>{% endif %}
-          <p style="color: var(--text-secondary); flex-grow: 1;">{{ p.summary }}</p>
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem;">
-            <a href="{{ url_for('project_detail', slug=p.slug) }}">Read architecture →</a>
-            {% if p.repo_url %}<a href="{{ p.repo_url }}" target="_blank" rel="noopener noreferrer">Repo</a>{% endif %}
-          </div>
-        </article>
-      {% endfor %}
-      <div id="empty-projects" class="card" style="grid-column:1/-1; text-align:center; color:var(--muted); {% if projects %}display:none;{% endif %}">
-        No case studies match that filter.
-      </div>
-    </div>
-  </section>
-
-  <section id="capabilities" class="section">
-    <h2>Capabilities Matrix</h2>
-    <div class="capability-grid">
-      <div class="card reveal-ready"><h3>Lakehouse &amp; ETL</h3><p style="color:var(--muted);">MinIO, Apache Iceberg, Project Nessie, Trino, Kafka, Flink, Airflow.</p></div>
-      <div class="card reveal-ready"><h3>SQL &amp; BI Architecture</h3><p style="color:var(--muted);">Relational reporting views, predicate pushdown, TiDB Cloud &amp; Oracle.</p></div>
-      <div class="card reveal-ready"><h3>Applied ML &amp; Systems</h3><p style="color:var(--muted);">Python, scikit-learn, SVM benchmarking, Go services &amp; Redis.</p></div>
-    </div>
-  </section>
-
-  <section id="guestbook" class="section notes-grid">
+  {% if db_error %}<div class="flash">Some content is temporarily unavailable.</div>{% endif %}
+  <section class="hero">
     <div>
-      <h2>Approved Collaboration Notes</h2>
-      <div class="notes-list">
-        {% for n in notes %}
-          <article class="note-item">
-            <strong>{{ n.sender_name }}</strong>
-            {% if n.sender_role %}<span style="color:var(--muted);"> · {{ n.sender_role }}</span>{% endif %}
-            <p style="margin:0.35rem 0 0; color:var(--text-secondary);">{{ n.message }}</p>
-          </article>
-        {% else %}
-          <div class="card" style="color:var(--muted);">No approved notes published yet.</div>
-        {% endfor %}
+      {% if s.eyebrow %}<p class="eyebrow">{{ s.eyebrow }}</p>{% endif %}
+      <h1>{{ s.name }}</h1>
+      <p class="headline">{{ s.headline }}</p>
+      <p class="pre muted">{{ s.bio }}</p>
+      <p class="muted">{{ s.education_line }}{% if s.location %} · {{ s.location }}{% endif %}</p>
+      <div class="actions">
+        {% if files.cv %}<a class="btn primary" href="{{ url_for('files', slot='cv', v=files.cv) }}">Download CV</a>{% endif %}
+        {% for l in links %}<a class="btn" href="{{ l.url }}" rel="noopener noreferrer">{{ l.label }}</a>{% endfor %}
       </div>
     </div>
-
-    <div class="card">
-      <h3 style="margin-top:0;">Leave a Note (Moderated)</h3>
-      <form method="post" action="{{ url_for('submit_note') }}">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <label for="sender_name">Name</label>
-        <input id="sender_name" name="sender_name" required>
-        <label for="sender_role">Role or Organization</label>
-        <input id="sender_role" name="sender_role">
-        <label for="message">Message</label>
-        <textarea id="message" name="message" rows="3" maxlength="500" required></textarea>
-        <button type="submit" class="btn btn-primary" style="width:100%;">Submit for Review</button>
-      </form>
-    </div>
+    {% if files.photo %}<img class="photo" src="{{ url_for('files', slot='photo', v=files.photo) }}" alt="Photo of {{ s.name }}">{% endif %}
   </section>
+
+  {% if highlights %}
+  <div class="grid section">
+    {% for h in highlights %}<div class="card"><strong class="metric">{{ h.metric }}</strong><div class="muted">{{ h.label }}</div></div>{% endfor %}
+  </div>
+  {% endif %}
+
+  {% if projects %}
+  <section id="projects" class="section">
+    <h2>{{ s.projects_heading }}</h2>
+    <div class="toolbar">
+      <div class="actions">
+        <button type="button" class="btn small active" data-filter="">All</button>
+        {% for c in categories %}<button type="button" class="btn small" data-filter="{{ c.name }}">{{ c.name }}</button>{% endfor %}
+      </div>
+      <input id="project-search" type="search" placeholder="Search projects" aria-label="Search projects">
+    </div>
+    <div class="grid">
+      {% for p in projects %}
+      <article class="card project" data-category="{{ p.category }}" data-search="{{ [p.title, p.category, p.stack, p.summary, p.key_metric]|join(' ')|lower }}">
+        <span class="badge">{{ p.category }}</span>
+        <h3><a href="{{ url_for('project_detail', slug=p.slug) }}">{{ p.title }}</a></h3>
+        <p class="muted small-text">{{ p.stack }}</p>
+        <p class="grow">{{ p.summary }}</p>
+        {% if p.key_metric %}<p class="metric small-text">{{ p.key_metric }}</p>{% endif %}
+        <div class="actions">
+          <a href="{{ url_for('project_detail', slug=p.slug) }}">Read more →</a>
+          {% if p.repo_url %}<a href="{{ p.repo_url }}" target="_blank" rel="noopener noreferrer">Code ↗</a>{% endif %}
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    <p id="no-results" class="muted" hidden>No projects match.</p>
+  </section>
+  {% endif %}
+
+  {% if skills %}
+  <section id="skills" class="section">
+    <h2>{{ s.skills_heading }}</h2>
+    <div class="grid">{% for k in skills %}<div class="card"><h3>{{ k.title }}</h3><p class="pre muted">{{ k['items'] }}</p></div>{% endfor %}</div>
+  </section>
+  {% endif %}
+
+  {% macro timeline(id, heading, rows, title_key, sub_key) %}
+    {% if rows %}
+    <section id="{{ id }}" class="section">
+      <h2>{{ heading }}</h2>
+      {% for r in rows %}
+      <article class="card entry">
+        <h3>{{ r[title_key] }}</h3>
+        <p class="muted">{{ r[sub_key] }}{% if r.period %} · {{ r.period }}{% endif %}</p>
+        {% if r.description %}<p class="pre">{{ r.description }}</p>{% endif %}
+        {% if r.url %}<a href="{{ r.url }}" target="_blank" rel="noopener noreferrer">Verify ↗</a>{% endif %}
+      </article>
+      {% endfor %}
+    </section>
+    {% endif %}
+  {% endmacro %}
+  {{ timeline('experience', s.experience_heading, experience, 'role', 'organization') }}
+  {{ timeline('education', s.education_heading, education, 'degree', 'institution') }}
+  {{ timeline('certificates', s.certificates_heading, certificates, 'name', 'issuer') }}
+
+  {% for x in sections %}
+  <section class="section"><h2>{{ x.title }}</h2><div class="card pre">{{ x.body }}</div></section>
+  {% endfor %}
+
+  {% if s.show_guestbook == '1' %}
+  <section id="guestbook" class="section two">
+    <div>
+      <h2>Notes</h2>
+      {% for n in notes %}
+        <article class="card entry"><strong>{{ n.sender_name }}</strong>{% if n.sender_role %}<span class="muted"> · {{ n.sender_role }}</span>{% endif %}<p class="pre">{{ n.message }}</p></article>
+      {% else %}<p class="muted">No notes yet.</p>{% endfor %}
+    </div>
+    <form class="card" method="post" action="{{ url_for('submit_note') }}">
+      <h3>Leave a note</h3>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>Name<input name="sender_name" maxlength="120" required></label>
+      <label>Role or organization<input name="sender_role" maxlength="160"></label>
+      <label>Message<textarea name="message" rows="3" maxlength="500" required></textarea></label>
+      <button class="btn primary">Submit for review</button>
+    </form>
+  </section>
+  {% endif %}
 {% endblock %}
