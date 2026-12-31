@@ -60,8 +60,10 @@ nav a { color: var(--text-secondary); }
 .code-link { position: relative; z-index: 1; margin-top: .8rem; }
 .chips { display: flex; flex-wrap: wrap; gap: .5rem; list-style: none; padding: 0; margin: 0; }
 .chips li { font-size: .84rem; padding: .15rem .7rem; border-radius: 99px; border: 1px solid var(--border-strong); }
-.chips.big li { font-size: 1rem; padding: .4rem 1rem; border: 2px solid var(--tone); transition: background .2s, color .2s; }
-.chips.big li:hover { background: var(--tone); color: var(--bg); }
+.chips.big li { font-size: 1rem; padding: 0; border: 2px solid var(--tone); }
+.chips.big li > * { display: block; padding: .4rem 1rem; border-radius: 99px; }
+.chips.big a { color: var(--text); transition: background .2s, color .2s; }
+.chips.big a:hover, .chips.big a:focus-visible { background: var(--tone); color: var(--bg); text-decoration: none; }
 .skill-row { display: grid; grid-template-columns: 240px 1fr; gap: 1rem; align-items: center; padding: 1.3rem 0; border-top: 1px solid var(--border); }
 .skill-row h3 { margin: 0; color: var(--tone); }
 
