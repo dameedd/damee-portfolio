@@ -1,0 +1,19 @@
+{% extends "admin/_layout.html" %}
+{% from "admin/_fields.html" import inputs %}
+{% block panel %}
+  <div class="grid">
+    {% for slot, label, accept in [('photo', 'Profile photo (JPG, PNG, WebP)', 'image/jpeg,image/png,image/webp'), ('cv', 'CV (PDF)', 'application/pdf')] %}
+    <form class="card" method="post" action="{{ url_for('admin.upload', slot=slot) }}" enctype="multipart/form-data">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>{{ label }}, up to 4 MB<input type="file" name="file" accept="{{ accept }}"></label>
+      {% if files.get(slot) %}<p class="muted small-text">Current: <a href="{{ url_for('files', slot=slot, v=files[slot].version) }}">{{ files[slot].filename }}</a></p>{% endif %}
+      <div class="actions"><button class="btn primary">Upload</button>{% if files.get(slot) %}<button class="btn danger" name="remove" value="1">Remove</button>{% endif %}</div>
+    </form>
+    {% endfor %}
+  </div>
+  <form class="card section" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {{ inputs(fields, item) }}
+    <button class="btn primary">Save</button>
+  </form>
+{% endblock %}
