@@ -1,0 +1,11 @@
+{% extends "admin/_layout.html" %}
+{% from "admin/_fields.html" import inputs %}
+{% block panel %}
+  <form class="card" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {{ inputs(spec.fields, item, categories) }}
+    <label>Order<input type="number" name="sort_order" value="{{ item.sort_order }}" min="-9999" max="9999"></label>
+    <label class="check"><input type="checkbox" name="is_published" {% if item.is_published %}checked{% endif %}> Visible on the site</label>
+    <div class="actions"><button class="btn primary">Save</button><a class="btn" href="{{ url_for('admin.items', name=name) }}">Cancel</a></div>
+  </form>
+{% endblock %}
