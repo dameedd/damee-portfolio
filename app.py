@@ -9,10 +9,10 @@ from flask import (Flask, abort, flash, g, jsonify, redirect, render_template,
                    request, send_file, session, url_for)
 
 import admin
-from content import COLLECTIONS, DEFAULT_SETTINGS
+from content import COLLECTIONS, DEFAULT_SETTINGS, TECH_LINKS
 from db import cursor
 from migrate import migrate
-from security import check_csrf, client_ip, csrf_token, too_many
+from security import check_csrf, client_ip, csrf_token, safe_url, too_many
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("FLASK_SECRET_KEY") or secrets.token_hex(32)
@@ -41,6 +41,17 @@ def ensure_schema():
                 _migrated = True
             except Exception:
                 app.logger.exception("Database update failed; will retry.")
+
+
+@app.template_filter("skill_list")
+def skill_list(text):
+    """Turn "Kafka, My tool | https://..." into (name, link) pairs."""
+    result = []
+    for entry in (text or "").replace("\n", ",").split(","):
+        name, _, link = (part.strip() for part in entry.partition("|"))
+        if name:
+            result.append((name, safe_url(link) or TECH_LINKS.get(name.lower(), "")))
+    return result
 
 
 def site():
