@@ -18,7 +18,7 @@
     </div>
     <div class="actions section">
       <a class="btn" href="{{ url_for('index') }}#projects">Back to all projects</a>
-      {% if project.repo_url %}<a href="{{ project.repo_url }}" target="_blank" rel="noopener noreferrer">View code</a>{% endif %}
+      {% if project.repo_url %}<a href="{{ project.repo_url }}" target="_blank" rel="noopener noreferrer">Explore Project</a>{% endif %}
       {% if is_admin %}<a href="{{ url_for('admin.edit', name='projects', item_id=project.id) }}">Edit</a>{% endif %}
     </div>
   </article>
