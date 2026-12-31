@@ -84,7 +84,7 @@
       {% for k in skills %}
       <div class="skill-row tone-{{ loop.index0 % 4 }}">
         <h3>{{ k.title }}</h3>
-        <ul class="chips big">{% for t in k['items'].replace('\n', ',').split(',') if t|trim %}<li>{{ t|trim }}</li>{% endfor %}</ul>
+        <ul class="chips big">{% for name, link in k['items']|skill_list %}<li>{% if link %}<a href="{{ link }}" target="_blank" rel="noopener noreferrer">{{ name }}</a>{% else %}<span>{{ name }}</span>{% endif %}</li>{% endfor %}</ul>
       </div>
       {% endfor %}
     </div>
