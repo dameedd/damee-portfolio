@@ -1,0 +1,26 @@
+{% extends "admin/_layout.html" %}
+{% block panel %}
+  <div class="grid">
+    <a class="card tile" href="{{ url_for('admin.settings') }}"><strong>Profile and settings</strong><span class="muted">Name, bio, photo, CV, headings</span></a>
+    {% for name, spec in collections.items() %}
+      <a class="card tile" href="{{ url_for('admin.items', name=name) }}"><strong>{{ spec.label }}</strong><span class="muted">{{ counts[name] }} saved</span></a>
+    {% endfor %}
+  </div>
+  <section class="section">
+    <h2>Guest notes</h2>
+    {% for n in notes %}
+      <article class="card entry">
+        <strong>{{ n.sender_name }}</strong> <span class="muted">{{ n.sender_role }}</span>
+        <span class="badge">{{ 'Approved' if n.is_approved else 'Waiting' }}</span>
+        <p class="pre">{{ n.message }}</p>
+        <div class="actions">
+          {% for action, label in [('hide', 'Hide') if n.is_approved else ('approve', 'Approve'), ('delete', 'Delete')] %}
+          <form method="post" action="{{ url_for('admin.note', note_id=n.id, action=action) }}" {% if action == 'delete' %}data-confirm="Delete this note?"{% endif %}>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn small">{{ label }}</button>
+          </form>
+          {% endfor %}
+        </div>
+      </article>
+    {% else %}<p class="muted">No notes yet.</p>{% endfor %}
+  </section>
+{% endblock %}
