@@ -69,7 +69,7 @@
         <p>{{ p.summary }}</p>
         {% if p.key_metric %}<p class="metric">{{ p.key_metric }}</p>{% endif %}
         <ul class="chips">{% for t in (p.stack or '').split(',') if t|trim %}<li>{{ t|trim }}</li>{% endfor %}</ul>
-        {% if p.repo_url %}<a class="code-link" href="{{ p.repo_url }}" target="_blank" rel="noopener noreferrer">View code</a>{% endif %}
+        {% if p.repo_url %}<a class="code-link" href="{{ p.repo_url }}" target="_blank" rel="noopener noreferrer">Explore Project</a>{% endif %}
       </article>
       {% endfor %}
     </div>
