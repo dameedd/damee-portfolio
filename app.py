@@ -153,29 +153,34 @@ def files(slot):
                      download_name=row["filename"], as_attachment=slot == "cv")
 
 
+def note_reply(ok, message, status):
+    """JSON for the page script; a normal redirect if scripts are off."""
+    if request.headers.get("X-Requested-With") == "fetch":
+        return jsonify({"ok": ok, "message": message}), status
+    flash(message, "note-ok" if ok else "note-error")
+    return redirect(url_for("index") + "#guestbook")
+
+
 @app.post("/notes")
 def submit_note():
     check_csrf()
-    back = url_for("index") + "#guestbook"
     if site()["settings"]["show_guestbook"] != "1":
         abort(404)
     name = request.form.get("sender_name", "").strip()[:120]
     role = request.form.get("sender_role", "").strip()[:160]
     message = request.form.get("message", "").strip()[:500]
     if not name or not message:
-        flash("Name and message are required.")
-    elif too_many(f"note:{client_ip()}", 5):
-        flash("Too many notes submitted recently. Please try again later.")
-    else:
-        try:
-            with cursor() as cur:
-                cur.execute("""INSERT INTO guest_notes (sender_name, sender_role, message, is_approved)
-                               VALUES (%s, %s, %s, 0)""", (name, role, message))
-            flash("Thank you. Your note is waiting for review.")
-        except Exception:
-            app.logger.exception("Note insert failed.")
-            flash("Could not save your note right now.")
-    return redirect(back)
+        return note_reply(False, "Not sent. Enter your name and a message.", 400)
+    if too_many(f"note:{client_ip()}", 5):
+        return note_reply(False, "Not sent. You have sent several messages; try again in 10 minutes.", 429)
+    try:
+        with cursor() as cur:
+            cur.execute("""INSERT INTO guest_notes (sender_name, sender_role, message, is_approved)
+                           VALUES (%s, %s, %s, 0)""", (name, role, message))
+    except Exception:
+        app.logger.exception("Note insert failed.")
+        return note_reply(False, "Not sent. The message could not be saved; please try again in a minute.", 503)
+    return note_reply(True, "Sent successfully. Thank you! It will appear after review.", 200)
 
 
 @app.errorhandler(404)
