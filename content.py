@@ -100,8 +100,8 @@ SETTINGS = [
     field("contact_heading", "Contact and notes heading", size=80),
     field("header_style", "Header style", "choice", options=("banner", "split")),
     field("headline_size", "Headline size", "choice", options=("medium", "small", "large")),
-    field("photo_side", "Photo position (split style only)", "choice", options=("right", "left")),
-    field("photo_shape", "Photo shape", "choice", options=("arch", "circle", "square")),
+    field("photo_side", "Photo position", "choice", options=("right", "left")),
+    field("photo_shape", "Photo shape (split style only)", "choice", options=("arch", "circle", "square")),
     field("contact_button", "Contact button text (empty hides it)", size=40),
     field("show_guestbook", "Show the guestbook", "bool"),
 ]
