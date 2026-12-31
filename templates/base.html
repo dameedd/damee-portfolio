@@ -22,7 +22,7 @@
     </div>
   </header>
   <main class="container">
-    {% for m in get_flashed_messages() %}<div class="flash" role="status">{{ m }}</div>{% endfor %}
+    {% for kind, m in get_flashed_messages(with_categories=true) if not kind.startswith('note-') %}<div class="flash" role="status">{{ m }}</div>{% endfor %}
     {% block content %}{% endblock %}
   </main>
   <footer class="container footer">{{ s.name }}{% if s.footer %} · {{ s.footer }}{% endif %}</footer>
