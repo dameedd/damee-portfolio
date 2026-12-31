@@ -46,7 +46,8 @@ COLLECTIONS = {
     "skills": {
         "table": "cms_skills", "label": "Skills", "title": "title",
         "fields": [field("title", "Group name", size=120, required=True),
-                   field("items", "Skills", "textarea", required=True)],
+                   field("items", "Skills", "textarea", required=True,
+                         help="Separate with commas. To set a link: Name | https://...")],
     },
     "experience": {
         "table": "cms_experience", "label": "Experience", "title": "role",
@@ -149,4 +150,30 @@ LEGACY_DIAGRAMS = {
     "lakehouse": "MinIO (S3) | Object storage\nIceberg + Nessie | ACID & branching\nTrino SQL | Pushdown queries\nBI Layer | Public views",
     "ml": "Tabular Features | Scaling & splits\nSVM Kernels | Linear · RBF · C/Gamma\nBenchmarks | Margin & latency",
     "systems": "Go WebSockets | Client connections\nRedis Pub/Sub | Room fan-out\nState Store | Ordering & replay",
+}
+
+# Skill names that link to a website automatically (matched ignoring case).
+# To link anything else, write it in the admin page as: Name | https://...
+TECH_LINKS = {
+    "apache nifi": "https://nifi.apache.org/",
+    "apache kafka": "https://kafka.apache.org/",
+    "apache flink": "https://flink.apache.org/",
+    "apache spark": "https://spark.apache.org/",
+    "apache iceberg": "https://iceberg.apache.org/",
+    "apache airflow": "https://airflow.apache.org/",
+    "apache atlas": "https://atlas.apache.org/",
+    "project nessie": "https://projectnessie.org/",
+    "hdfs": "https://hadoop.apache.org/docs/stable/hadoop-project-dist/hadoop-hdfs/HdfsDesign.html",
+    "minio": "https://www.min.io/",
+    "sql": "https://en.wikipedia.org/wiki/SQL",
+    "oracle": "https://www.oracle.com/database/",
+    "trino": "https://trino.io/",
+    "bi reporting": "https://en.wikipedia.org/wiki/Business_intelligence",
+    "python": "https://www.python.org/",
+    "scikit-learn": "https://scikit-learn.org/",
+    "feature engineering": "https://en.wikipedia.org/wiki/Feature_engineering",
+    "data lineage": "https://en.wikipedia.org/wiki/Data_lineage",
+    "docker": "https://www.docker.com/",
+    "redis": "https://redis.io/",
+    "go": "https://go.dev/",
 }
