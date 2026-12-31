@@ -128,3 +128,10 @@ input, textarea, select { display: block; width: 100%; font: inherit; margin-top
   *, *::before { animation: none !important; transition: none !important; }
   html { scroll-behavior: auto; }
 }
+
+.status { margin: .9rem 0 0; padding: .7rem 1rem; border-radius: var(--radius-sm); border: 2px solid var(--border-strong); font-weight: 600; }
+.note-ok { border-color: var(--ok-text); color: var(--ok-text); }
+.note-ok::before { content: "✓ "; }
+.note-error { border-color: var(--err-border); color: var(--err-text); }
+.note-error::before { content: "✕ "; }
+.btn:disabled { opacity: .6; cursor: wait; }
