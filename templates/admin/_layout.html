@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="admin-head">
+    <h1>{{ title }}</h1>
+    <div class="actions">
+      <a class="btn small" href="{{ url_for('admin.dashboard') }}">Dashboard</a>
+      <a class="btn small" href="{{ url_for('index') }}">View site</a>
+      <form method="post" action="{{ url_for('admin.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn small">Sign out</button></form>
+    </div>
+  </div>
+  {% block panel %}{% endblock %}
+{% endblock %}
