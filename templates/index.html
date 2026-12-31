@@ -125,12 +125,15 @@
         <blockquote><p class="pre">{{ n.message }}</p><cite>{{ n.sender_name }}{% if n.sender_role %}, {{ n.sender_role }}{% endif %}</cite></blockquote>
       {% endfor %}
     </div>
-    <form class="card" method="post" action="{{ url_for('submit_note') }}">
+    <form id="note-form" class="card" method="post" action="{{ url_for('submit_note') }}">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <label>Your name<input name="sender_name" maxlength="120" required></label>
       <label>Role or organization<input name="sender_role" maxlength="160"></label>
       <label>Message<textarea name="message" rows="4" maxlength="500" required></textarea></label>
       <button class="btn primary">Send message</button>
+      <div id="note-status" role="status" aria-live="polite">
+        {% for kind, m in get_flashed_messages(with_categories=true) if kind.startswith('note-') %}<p class="status {{ kind }}">{{ m }}</p>{% endfor %}
+      </div>
       <p class="muted small-text">Messages appear publicly only after I approve them.</p>
     </form>
   </section>
