@@ -1,0 +1,22 @@
+{% macro inputs(fields, item, categories=[]) %}
+  {% for f in fields %}
+    {% set value = item.get(f.name) or '' %}
+    {% if f.kind == 'bool' %}
+      <label class="check"><input type="checkbox" name="{{ f.name }}" {% if item.get(f.name) %}checked{% endif %}> {{ f.label }}</label>
+    {% else %}
+      <label>{{ f.label }}{% if f.required %} *{% endif %}
+        {% if f.kind == 'textarea' %}
+          <textarea name="{{ f.name }}" rows="5" maxlength="10000" {% if f.required %}required{% endif %}>{{ value }}</textarea>
+        {% elif f.kind == 'category' %}
+          <select name="{{ f.name }}" required>
+            {% if value and value not in categories %}<option selected>{{ value }}</option>{% endif %}
+            {% for c in categories %}<option {% if c == value %}selected{% endif %}>{{ c }}</option>{% endfor %}
+          </select>
+        {% else %}
+          <input type="{{ 'url' if f.kind == 'url' else 'text' }}" name="{{ f.name }}" value="{{ value }}" maxlength="{{ f.size }}" {% if f.required %}required{% endif %}>
+        {% endif %}
+        {% if f.help %}<span class="muted small-text">{{ f.help }}</span>{% endif %}
+      </label>
+    {% endif %}
+  {% endfor %}
+{% endmacro %}
